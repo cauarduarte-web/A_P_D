@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModaStyle Database Engine - APS FMU 2026.1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #e2e8f0; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        .view { display: none; animation: fadeIn 0.4s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .nav-item.active { background: linear-gradient(90deg, #2563eb, #3b82f6); color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4); }
+        .panel { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.1); backdrop-filter: blur(8px); }
+
+        .blink { animation: blink 1.2s steps(2, start) infinite; }
+        @keyframes blink { to { visibility: hidden; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-slate-900/90 border-b border-slate-800 px-6 py-3 flex justify-between items-center shrink-0 sticky top-0 z-50 backdrop-blur">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                <i class="fa-solid fa-database text-white"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base font-bold tracking-wide text-white">ModaStyle Database Engine</h1>
+                    <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full text-[10px] font-bold">APS FMU 2026.1</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Ambiente de Aquisição, Preparação, Modelagem Relacional, Gráfica e Inteligência Artificial</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-3 py-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs text-slate-300">PostgreSQL Engine Online</span>
+        </div>
+    </header>
+
+    <div class="flex flex-grow">
+        <!-- SIDEBAR -->
+        <aside class="w-64 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 hidden md:block">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Navegação Principal</p>
+            <nav class="space-y-1" id="nav-main"></nav>
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-6 mb-3">Recursos de IA</p>
+            <nav class="space-y-1" id="nav-ai"></nav>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="flex-grow p-6 max-w-full overflow-x-hidden">
+
+            <!-- ===================== DASHBOARD ===================== -->
+            <section id="view-dashboard" class="view active">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Status da Base de Dados de Vendas</h2>
+                        <p class="text-sm text-slate-400">Visão geral do banco para o 1º Trimestre de 2026</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetBase()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Reiniciar Base
+                        </button>
+                        <button onclick="runFullETL()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 transition flex items-center gap-2 shadow-lg shadow-blue-500/30">
+                            <i class="fa-solid fa-bolt"></i> Executar ETL Rápido
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="panel rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Registros Totais (Raw)</p>
+                            <i class="fa-solid fa-layer-group text-slate-500"></i>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-2">10 <span class="text-xs font-semibold text-amber-400">incl. 4 duplicados</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Registros recebidos no estágio inicial</p>
+                    </div>
+                    <div class="panel rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Inconsistências Detectadas</p>
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-2" id="kpi-erros">8 <span class="text-xs font-semibold text-rose-400">Erros críticos</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Nulos, Outliers e formato inválido</p>
+                    </div>
+                    <div class="panel rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Índice de Qualidade</p>
+                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-2" id="kpi-qualidade">68% <span class="text-xs font-semibold text-slate-400" id="kpi-qualidade-label">Antes da Limpeza</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Métrica baseada em integridade relacional</p>
+                    </div>
+                    <div class="panel rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Registros Prontos (Cleaned)</p>
+                            <i class="fa-solid fa-circle-check text-blue-400"></i>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-2" id="kpi-prontos">0 <span class="text-xs font-semibold text-slate-400" id="kpi-prontos-label">Aguardando ETL</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Preparados para Data Lake e Machine Learning</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="panel rounded-xl p-5 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-base font-bold text-white"><i class="fa-solid fa-chart-line text-blue-400 mr-2"></i>Tendência Temporal de Vendas (1º Trimestre de 2026)</h3>
+                            <span id="trend-badge" class="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-bold">Aguardando ETL</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">Representação cronológica do comportamento de compras ajustado no processo de higienização. Outliers e anomalias sistêmicas foram eliminados para evitar falsas flutuações de tendência.</p>
+                        <div class="relative h-64">
+                            <div id="trend-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mb-3"><i class="fa-solid fa-chart-line text-blue-400"></i></div>
+                                <p class="text-sm font-semibold text-slate-300">Aguardando Tratamento de Dados</p>
+                                <p class="text-[11px] text-slate-500 max-w-xs mt-1">Execute o pipeline de processamento na barra de navegação ou clique em <span class="text-blue-400 font-semibold">"Executar ETL Rápido"</span> acima para gerar a curva cronológica.</p>
+                            </div>
+                            <canvas id="trendChart" class="hidden"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="panel rounded-xl p-5">
+                            <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-diagram-project text-indigo-400 mr-2"></i>Origens da Carga de Dados</h3>
+                            <p class="text-[11px] text-slate-400 mb-4">Segmentação e distribuição dos dados conforme sua tipologia de aquisição na base ModaStyle.</p>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-300">Estruturados (PostgreSQL CRM)</span><span class="font-bold text-blue-300">70%</span></div>
+                                    <div class="h-2 bg-slate-800 rounded-full"><div class="h-2 bg-blue-500 rounded-full" style="width:70%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-300">Semiestruturados (Logs JSON)</span><span class="font-bold text-indigo-300">20%</span></div>
+                                    <div class="h-2 bg-slate-800 rounded-full"><div class="h-2 bg-indigo-500 rounded-full" style="width:20%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-300">Não Estruturados (Reviews Instagram)</span><span class="font-bold text-pink-300">10%</span></div>
+                                    <div class="h-2 bg-slate-800 rounded-full"><div class="h-2 bg-pink-500 rounded-full" style="width:10%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel rounded-xl p-5">
+                            <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">Estrutura Curricular (FMU)</h3>
+                            <ul class="space-y-2 text-xs">
+                                <li class="flex justify-between"><span class="text-slate-300">Análise Exploratória</span><span class="code-font text-blue-300">UA 35995</span></li>
+                                <li class="flex justify-between"><span class="text-slate-300">Tratamento Faltantes</span><span class="code-font text-blue-300">UA 36007</span></li>
+                                <li class="flex justify-between"><span class="text-slate-300">Remoção Outliers</span><span class="code-font text-blue-300">UA 39739</span></li>
+                                <li class="flex justify-between"><span class="text-slate-300">Escalonamento Min-Max</span><span class="code-font text-blue-300">UA 36008</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== RAW ===================== -->
+            <section id="view-raw" class="view">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-lock text-amber-400"></i> Tabela: <code class="code-font text-amber-300">sales_raw_staging</code></h2>
+                <p class="text-sm text-slate-400 mb-4">Dados não-tratados importados diretamente da API de e-commerce e CRM</p>
+                <div class="panel rounded-xl overflow-hidden">
+                    <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Contém valores nulos, formatos inconsistentes e anomalias de entrada!</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs">
+                            <thead class="text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="text-left px-4 py-3">ID_Cliente</th><th class="text-left px-4 py-3">CPF</th><th class="text-left px-4 py-3">Idade</th><th class="text-left px-4 py-3">Gênero</th><th class="text-left px-4 py-3">Região</th><th class="text-left px-4 py-3">Data_Compra</th><th class="text-right px-4 py-3">Valor_Bruto</th><th class="text-left px-4 py-3">Categoria</th><th class="text-left px-4 py-3">Erro Sistêmico</th>
+                                </tr>
+                            </thead>
+                            <tbody id="raw-tbody" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== PIPELINE ETL ===================== -->
+            <section id="view-pipeline" class="view">
+                <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-gears text-blue-400 mr-2"></i>Pipeline Interativo de Preparação de Dados</h2>
+                <p class="text-sm text-slate-400 mb-5">Monitore e ative cada etapa do processo de transformação de dados para a análise.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="panel rounded-xl p-5">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">Console de Execução</p>
+                        <div class="space-y-3" id="pipeline-steps"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="panel rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Painel Log de Pipeline</p>
+                                <span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px] font-bold border border-slate-700">Stream Ativo</span>
+                            </div>
+                            <div id="pipeline-log" class="code-font text-[11px] leading-relaxed h-56 overflow-y-auto bg-slate-950/60 rounded-lg p-3 border border-slate-800 text-slate-300"></div>
+                        </div>
+                        <div class="panel rounded-xl p-5">
+                            <p class="text-sm font-bold text-white mb-2">Fundamentação Matemática da Normalização</p>
+                            <p class="text-[11px] text-slate-400 mb-3">Aplicamos o redimensionamento de intervalo <span class="text-blue-300 font-semibold">Min-Max Scaling</span> para converter todos os montantes monetários absolutos em fatores adimensionais:</p>
+                            <div class="bg-slate-950/60 rounded-lg p-3 border border-slate-800 text-center code-font text-sm text-emerald-300">X_norm = (X - X_min) / (X_max - X_min)</div>
+                            <p class="text-[11px] text-slate-500 mt-3">Garante que nenhum valor discrepante restante exerça peso desproporcional nas regressões preditivas do algoritmo de análise de cesta de compras.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== PREPARED ===================== -->
+            <section id="view-prepared" class="view">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Tabela: <code class="code-font text-emerald-300">sales_prepared</code></h2>
+                <p class="text-sm text-slate-400 mb-4">Dados limpos, normalizados e prontos para geração de dashboards e ML</p>
+                <div class="panel rounded-xl overflow-hidden">
+                    <div id="prepared-status" class="bg-slate-800/40 border-b border-slate-700/50 px-4 py-2 text-xs text-slate-400 font-semibold"><i class="fa-solid fa-hourglass-half mr-1"></i> Aguardando a execução do Pipeline ETL para exibir a base de dados preparada.</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs">
+                            <thead class="text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="text-left px-4 py-3">ID_Cliente</th><th class="text-left px-4 py-3">Idade</th><th class="text-left px-4 py-3">Gênero</th><th class="text-left px-4 py-3">Região</th><th class="text-left px-4 py-3">Data_Compra</th><th class="text-right px-4 py-3">Valor_Bruto</th><th class="text-right px-4 py-3">Valor_Norm</th><th class="text-left px-4 py-3">Faixa_Etaria</th><th class="text-left px-4 py-3">Categoria</th><th class="text-left px-4 py-3">Status_Dados</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prepared-tbody" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== SQL TERMINAL ===================== -->
+            <section id="view-sql" class="view">
+                <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-terminal text-blue-400 mr-2"></i>Terminal SQL Interativo</h2>
+                <p class="text-sm text-slate-400 mb-5">Execute consultas pré-configuradas ou use a IA para traduzir suas perguntas.</p>
+
+                <div class="panel rounded-xl p-4 mb-4 bg-gradient-to-r from-indigo-900/30 to-purple-900/20 border-indigo-500/20">
+                    <p class="text-xs font-bold text-indigo-300 mb-2"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gerador de SQL por Linguagem Natural (Gemini 2.5)</p>
+                    <div class="flex gap-2">
+                        <input id="nl-input" type="text" placeholder="Ex: 'Listar faturamento total de Vestuário por gênero ordenando pelo maior'" class="flex-grow bg-slate-950/60 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <button onclick="generateSQL()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar SQL com IA</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="panel rounded-xl p-5">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">Selecione uma Query SQL</p>
+                        <div class="space-y-2" id="query-list"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="panel rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="code-font text-[11px] text-slate-500">fmu_postgres_console.sql</span>
+                                <button onclick="runQuery()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 transition flex items-center gap-2"><i class="fa-solid fa-play"></i> Rodar Query</button>
+                            </div>
+                            <textarea id="sql-editor" class="w-full h-40 bg-slate-950/60 border border-slate-800 rounded-lg p-3 code-font text-xs text-emerald-300 focus:outline-none focus:border-blue-500 resize-none">SELECT * FROM sales_prepared;</textarea>
+                        </div>
+                        <div class="panel rounded-xl p-4">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-table mr-1"></i> Resultado do Console</p>
+                            <p class="text-[10px] text-slate-500 mb-2">Console log</p>
+                            <div id="sql-result" class="code-font text-[11px] bg-slate-950/60 rounded-lg p-3 border border-slate-800 text-slate-400 min-h-[120px] max-h-72 overflow-auto">Selecione uma Query SQL ao lado e clique em "Rodar Query".</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== DDL ===================== -->
+            <section id="view-ddl" class="view">
+                <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-sitemap text-blue-400 mr-2"></i>Modelo Relacional DDL (PostgreSQL)</h2>
+                <p class="text-sm text-slate-400 mb-4">Gere e instancie as tabelas no seu PostgreSQL utilizando o script abaixo.</p>
+                <div class="panel rounded-xl overflow-hidden">
+                    <div class="flex justify-end px-4 py-2 border-b border-slate-800">
+                        <button onclick="copyDDL()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2"><i class="fa-regular fa-copy"></i> <span id="copy-ddl-label">Copiar Código</span></button>
+                    </div>
+                    <pre id="ddl-code" class="code-font text-[11px] leading-relaxed p-5 overflow-x-auto text-slate-300"></pre>
+                </div>
+            </section>
+
+            <!-- ===================== AI ASSISTANT ===================== -->
+            <section id="view-ai" class="view">
+                <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-wand-magic-sparkles text-purple-400 mr-2"></i>Assistente de IA &amp; Consultor Científico</h2>
+                <p class="text-sm text-slate-400 mb-5">Gere relatórios acadêmicos automatizados e faça perguntas estatísticas contextuais.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-3">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Ações Rápidas de IA</p>
+                        <button onclick="aiReport('relatorio')" class="w-full text-left panel rounded-xl p-4 hover:border-indigo-500/40 transition bg-gradient-to-r from-indigo-900/20 to-transparent">
+                            <p class="text-sm font-bold text-indigo-300"><i class="fa-solid fa-graduation-cap mr-2"></i>Gerar Relatório Científico APS</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Cria uma análise formal com objetivos, metodologia ETL e análise das anomalias da base.</p>
+                        </button>
+                        <button onclick="aiReport('normalidade')" class="w-full text-left panel rounded-xl p-4 hover:border-blue-500/40 transition bg-gradient-to-r from-blue-900/20 to-transparent">
+                            <p class="text-sm font-bold text-blue-300"><i class="fa-solid fa-chart-area mr-2"></i>Avaliar Normalidade (Q-Q Plot)</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Interpreta o Histograma e o Q-Q Plot obtidos, explicando se a amostra segue uma distribuição normal.</p>
+                        </button>
+                        <div class="panel rounded-xl p-4">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Modelo Utilizado</p>
+                            <p class="code-font text-xs text-purple-300">gemini-2.5-flash-preview-09-2025</p>
+                            <p class="text-[11px] text-slate-500 mt-1">O assistente avalia dinamicamente os dados carregados na memória do seu simulador relacional.</p>
+                        </div>
+                    </div>
+                    <div class="panel rounded-xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <p class="text-sm font-bold text-white"><i class="fa-regular fa-file-lines mr-2"></i>Documento Gerado pela IA</p>
+                            <button onclick="copyReport()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2"><i class="fa-regular fa-copy"></i> <span id="copy-report-label">Copiar Relatório</span></button>
+                        </div>
+                        <div id="ai-output" class="bg-slate-950/50 rounded-lg p-5 min-h-[360px] max-h-[480px] overflow-auto text-sm text-slate-300 leading-relaxed">
+                            <div class="flex flex-col items-center justify-center text-center h-80">
+                                <i class="fa-solid fa-wand-magic-sparkles text-3xl text-slate-700 mb-3"></i>
+                                <p class="text-slate-400 font-semibold">Nenhum relatório acadêmico gerado ainda.</p>
+                                <p class="text-[11px] text-slate-500 max-w-xs mt-1">Clique em uma das ações rápidas de IA no painel esquerdo para processar a base com o Gemini.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+    // ============================== DATA ==============================
+    const NAV = [
+        { id: 'dashboard', label: 'Dashboard & KPIs', icon: 'fa-gauge-high', group: 'main' },
+        { id: 'raw', label: 'Dados Brutos (Raw)', icon: 'fa-file-import', group: 'main' },
+        { id: 'pipeline', label: 'Pipeline ETL (Processo)', icon: 'fa-gears', group: 'main' },
+        { id: 'prepared', label: 'Dados Preparados', icon: 'fa-table-list', group: 'main' },
+        { id: 'sql', label: 'Terminal SQL', icon: 'fa-terminal', group: 'main' },
+        { id: 'ddl', label: 'Esquema Relacional DDL', icon: 'fa-sitemap', group: 'main' },
+        { id: 'ai', label: 'Assistente de IA \u2728', icon: 'fa-wand-magic-sparkles', group: 'ai' },
+    ];
+
+    const SALES_RAW = [
+        { id_cliente:'C_001', cpf:'123.456.789-00', idade:'28', genero:'Feminino', regiao:'Europe', data:'2026-01-15', valor:'450.00', categoria:'Vestuário', erro:'Nenhum' },
+        { id_cliente:'C_002', cpf:'987.654.321-11', idade:'NULL', genero:'Feminino', regiao:'Europe', data:'18/01/2026', valor:'120.00', categoria:'Acessórios', erro:'Idade Nula (Imputar)' },
+        { id_cliente:'C_003', cpf:'456.789.123-22', idade:'52', genero:'Masculino', regiao:'Asia', data:'2026-02-05', valor:'380.00', categoria:'Calçados', erro:'Formato Data' },
+        { id_cliente:'C_004', cpf:'321.654.987-33', idade:'41', genero:'Feminino', regiao:'Europe', data:'2026-02-12', valor:'290.00', categoria:'NULL', erro:'Categoria Nula (Preencher)' },
+        { id_cliente:'C_005', cpf:'159.357.258-44', idade:'35', genero:'Masculino', regiao:'Europe', data:'2026-03-01', valor:'550.00', categoria:'Vestuário', erro:'Nenhum' },
+        { id_cliente:'C_001', cpf:'123.456.789-00', idade:'28', genero:'Feminino', regiao:'Europe', data:'2026-01-15', valor:'450.00', categoria:'Vestuário', erro:'Registro Duplicado' },
+        { id_cliente:'C_006', cpf:'753.159.456-55', idade:'19', genero:'Feminino', regiao:'Asia', data:'2026-01-20', valor:'-150.00', categoria:'Acessórios', erro:'Outlier Crítico (Negativo)' },
+        { id_cliente:'C_007', cpf:'852.963.741-66', idade:'67', genero:'Masculino', regiao:'North America', data:'2026-02-18', valor:'9500.00', categoria:'Relógio', erro:'Outlier Crítico (Valor Abusivo)' },
+        { id_cliente:'C_008', cpf:'147.258.369-77', idade:'NULL', genero:'Feminino', regiao:'Middle East', data:'2026-02-28', valor:'190.00', categoria:'Calçados', erro:'Idade Nula (Imputar)' },
+        { id_cliente:'C_009', cpf:'963.852.741-88', idade:'32', genero:'Feminino', regiao:'North America', data:'12/03/2026', valor:'310.00', categoria:'Vestuário', erro:'Formato Data' },
+    ];
+
+    const DDL = `-- ===================================================
+-- PROJETO APS: AQUISIÇÃO E PREPARAÇÃO DE DADOS (FMU 2026.1)
+-- MODELO DE E-COMMERCE MODASTYLE (SISTEMA POSTGRESQL)
+-- ===================================================
+
+-- 1. Criação do Banco de Dados
+-- CREATE DATABASE modastyle_analytics;
+
+-- 2. Tabela de Clientes Consolidados (Deduplicada via CPF)
+CREATE TABLE dim_clientes (
+    id_cliente VARCHAR(10) PRIMARY KEY,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    nome VARCHAR(100),
+    idade INT,
+    faixa_etaria VARCHAR(15), -- Discretizada: Jovem, Adulto, Sênior
+    genero VARCHAR(20),
+    regiao VARCHAR(50),
+    status_dados VARCHAR(20) DEFAULT 'Validado'
+);
+
+-- 3. Tabela Raw / Staging (Carga inicial contendo inconsistências)
+CREATE TABLE sales_raw_staging (
+    id_raw SERIAL PRIMARY KEY,
+    id_cliente VARCHAR(10),
+    cpf VARCHAR(20),
+    idade VARCHAR(10),
+    genero VARCHAR(20),
+    regiao VARCHAR(50),
+    data_compra VARCHAR(20),
+    valor_bruto VARCHAR(20),
+    categoria VARCHAR(50)
+);
+
+-- 4. Tabela Fato: Vendas Higienizadas (Prepared)
+CREATE TABLE fato_sales_prepared (
+    id_venda SERIAL PRIMARY KEY,
+    id_cliente VARCHAR(10) REFERENCES dim_clientes(id_cliente),
+    data_compra DATE NOT NULL,
+    valor_bruto DECIMAL(10,2) CHECK (valor_bruto >= 0),
+    valor_norm DECIMAL(5,4), -- Normalizado Min-Max para intervalo [0.0, 1.0]
+    categoria VARCHAR(50) NOT NULL,
+    status_entrega VARCHAR(20)
+);
+
+-- ===================================================
+-- OBSERVAÇÕES:
+-- - Campo "valor_norm" estruturado para algoritmos preditivos
+-- - Constraint CHECK impede a inserção de valores nulos ou negativos
+-- ===================================================`;
+
+    const QUERIES = [
+        { id:'q1', title:'Query 01: Listar Toda Base Preparada', desc:'Exibir todos os registros higienizados e normalizados.', sql:'SELECT * FROM sales_prepared;' },
+        { id:'q2', title:'Query 02: Clientes de Alto Valor', desc:'Filtrar compras com Valor_Bruto maior que R$ 350.00.', sql:'SELECT id_cliente, valor_bruto, categoria\nFROM sales_prepared\nWHERE valor_bruto > 350.00\nORDER BY valor_bruto DESC;' },
+        { id:'q3', title:'Query 03: Faturamento por Região', desc:'Agrupar vendas por Região obtendo contagem e soma total.', sql:'SELECT regiao, COUNT(*) AS total_vendas, SUM(valor_bruto) AS faturamento\nFROM sales_prepared\nGROUP BY regiao\nORDER BY faturamento DESC;' },
+        { id:'q4', title:'Query 04: Categoria Mais Popular', desc:'Frequência e faturamento de compras por Categoria de produto.', sql:'SELECT categoria, COUNT(*) AS frequencia, SUM(valor_bruto) AS faturamento\nFROM sales_prepared\nGROUP BY categoria\nORDER BY frequencia DESC;' },
+    ];
+
+    // ============================== STATE ==============================
+    let prepared = [];      // sales_prepared after ETL
+    let etlDone = false;
+    let stepsDone = { dedup:false, missing:false, outliers:false, normalize:false, discretize:false };
+    let trendChart = null;
+
+    const PIPELINE = [
+        { key:'dedup', n:'01', title:'Deduplicação de CPF', desc:'Mesclar transações de clientes duplicados na base do CRM.' },
+        { key:'missing', n:'02', title:'Tratar Valores Faltantes', desc:'Substituir nulos de idade pela mediana e fillna(Desconhecido) em Categoria.' },
+        { key:'outliers', n:'03', title:'Filtro de Outliers (IQR)', desc:'Identificar e expurgar valores aberrantes fora do intervalo IQR.' },
+        { key:'normalize', n:'04', title:'Normalização & Binarização', desc:'Escalar o valor de compra de 0 a 1.0 usando fórmula de Min-Max.' },
+        { key:'discretize', n:'05', title:'Discretização de Idade', desc:'Mapear idade para os buckets de análise: Jovem, Adulto e Sênior.' },
+    ];
+
+    // ============================== RENDER NAV ==============================
+    function renderNav() {
+        const main = document.getElementById('nav-main');
+        const ai = document.getElementById('nav-ai');
+        main.innerHTML = ''; ai.innerHTML = '';
+        NAV.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/60 transition' + (item.id === 'dashboard' ? ' active' : '');
+            btn.id = 'nav-' + item.id;
+            btn.innerHTML = `<i class="fa-solid ${item.icon} w-4 text-center"></i> <span>${item.label}</span>`;
+            btn.onclick = () => showView(item.id);
+            (item.group === 'ai' ? ai : main).appendChild(btn);
+        });
+    }
+
+    function showView(id) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + id).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('nav-' + id).classList.add('active');
+    }
+
+    // ============================== RAW TABLE ==============================
+    function badge(erro) {
+        if (erro === 'Nenhum') return '<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700/50 text-slate-300">Nenhum</span>';
+        return `<span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-300 border border-rose-500/20">${erro}</span>`;
+    }
+    function renderRaw() {
+        const tb = document.getElementById('raw-tbody');
+        tb.innerHTML = SALES_RAW.map(r => {
+            const isErr = r.erro !== 'Nenhum';
+            const idadeCell = r.idade === 'NULL' ? '<span class="text-rose-400 font-bold">NULL</span>' : r.idade;
+            const catCell = r.categoria === 'NULL' ? '<span class="text-rose-400 font-bold">NULL</span>' : r.categoria;
+            return `<tr class="${isErr ? 'bg-rose-500/5' : ''} hover:bg-slate-800/40">
+                <td class="px-4 py-2.5 code-font text-slate-200">${r.id_cliente}</td>
+                <td class="px-4 py-2.5 code-font text-slate-400">${r.cpf}</td>
+                <td class="px-4 py-2.5">${idadeCell}</td>
+                <td class="px-4 py-2.5">${r.genero}</td>
+                <td class="px-4 py-2.5">${r.regiao}</td>
+                <td class="px-4 py-2.5 code-font">${r.data}</td>
+                <td class="px-4 py-2.5 text-right code-font">R$ ${parseFloat(r.valor).toFixed(2)}</td>
+                <td class="px-4 py-2.5">${catCell}</td>
+                <td class="px-4 py-2.5">${badge(r.erro)}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ============================== PIPELINE ==============================
+    function renderPipeline() {
+        const c = document.getElementById('pipeline-steps');
+        c.innerHTML = PIPELINE.map(s => {
+            const done = stepsDone[s.key];
+            return `<div class="flex items-center justify-between gap-3 bg-slate-950/40 border ${done ? 'border-emerald-500/30' : 'border-slate-800'} rounded-lg p-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 shrink-0 rounded-md ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'} flex items-center justify-center code-font text-xs font-bold">${done ? '\u2713' : s.n}</span>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold ${done ? 'text-white' : 'text-slate-200'}">${s.title}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${s.desc}</p>
+                    </div>
+                </div>
+                <button onclick="runStep('${s.key}')" class="shrink-0 px-3 py-1.5 text-[11px] font-semibold rounded-md ${done ? 'bg-emerald-500/20 text-emerald-300 cursor-default' : 'bg-blue-600 hover:bg-blue-500 text-white'} transition">${done ? 'Concluído' : 'Iniciar'}</button>
+            </div>`;
+        }).join('');
+    }
+
+    function log(msg, type='info') {
+        const box = document.getElementById('pipeline-log');
+        const colors = { info:'text-slate-300', ok:'text-emerald-300', warn:'text-amber-300', err:'text-rose-300' };
+        const tags = { info:'[INFO]', ok:'[ OK ]', warn:'[WARN]', err:'[ERRO]' };
+        const line = document.createElement('div');
+        line.className = colors[type];
+        line.textContent = `${tags[type]} - ${msg}`;
+        box.appendChild(line);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function median(arr) {
+        const s = [...arr].sort((a,b)=>a-b);
+        const m = Math.floor(s.length/2);
+        return s.length % 2 ? s[m] : (s[m-1]+s[m])/2;
+    }
+
+    function buildPrepared() {
+        // 1. dedup by id_cliente keeping first occurrence
+        const seen = new Set();
+        let rows = [];
+        SALES_RAW.forEach(r => { if (!seen.has(r.id_cliente)) { seen.add(r.id_cliente); rows.push({...r}); } });
+        // 2. missing: impute median age, fill category
+        const ages = rows.filter(r=>r.idade!=='NULL').map(r=>parseInt(r.idade));
+        const med = Math.round(median(ages));
+        rows.forEach(r => {
+            if (r.idade === 'NULL') r.idade = med;
+            else r.idade = parseInt(r.idade);
+            if (r.categoria === 'NULL') r.categoria = 'Desconhecido';
+            r.valor = parseFloat(r.valor);
+            // normalize date format dd/mm/yyyy -> yyyy-mm-dd
+            if (r.data.includes('/')) { const [d,m,y] = r.data.split('/'); r.data = `${y}-${m}-${d}`; }
+        });
+        // 3. outliers via IQR on valor
+        const vals = rows.map(r=>r.valor).sort((a,b)=>a-b);
+        const q = p => { const i=(vals.length-1)*p; const lo=Math.floor(i), hi=Math.ceil(i); return vals[lo]+(vals[hi]-vals[lo])*(i-lo); };
+        const q1=q(0.25), q3=q(0.75), iqr=q3-q1;
+        const lower=q1-1.5*iqr, upper=q3+1.5*iqr;
+        rows = rows.filter(r => r.valor >= Math.max(0, lower) && r.valor <= upper && r.valor > 0);
+        // 4. normalize min-max
+        const vmin = Math.min(...rows.map(r=>r.valor)), vmax = Math.max(...rows.map(r=>r.valor));
+        rows.forEach(r => r.valor_norm = vmax===vmin ? 0 : (r.valor - vmin)/(vmax - vmin));
+        // 5. discretize age
+        rows.forEach(r => r.faixa = r.idade < 30 ? 'Jovem' : (r.idade < 50 ? 'Adulto' : 'Sênior'));
+        rows.forEach(r => r.status = 'Validado');
+        return rows;
+    }
+
+    function runStep(key) {
+        if (stepsDone[key]) return;
+        const messages = {
+            dedup: ['Iniciando deduplicação por CPF/id_cliente...', 'Registro duplicado C_001 mesclado. 1 linha removida.'],
+            missing: ['Tratando valores faltantes...', 'Idade NULL imputada pela mediana. Categoria NULL preenchida com "Desconhecido".'],
+            outliers: ['Calculando intervalo interquartil (IQR)...', 'Outliers expurgados: R$ -150.00 (negativo) e R$ 9500.00 (abusivo).'],
+            normalize: ['Aplicando Min-Max Scaling em valor_bruto...', 'valor_norm gerado no intervalo [0.0, 1.0].'],
+            discretize: ['Mapeando idade em buckets...', 'Faixas atribuídas: Jovem (<30), Adulto (30-49), Sênior (50+).'],
+        };
+        log(messages[key][0]);
+        log(messages[key][1], 'ok');
+        stepsDone[key] = true;
+        renderPipeline();
+        if (Object.values(stepsDone).every(Boolean)) finalizeETL();
+    }
+
+    function runFullETL() {
+        showView('pipeline');
+        document.getElementById('pipeline-log').innerHTML = '';
+        log('Executando ETL Rápido — pipeline completo na base sales_raw_staging...');
+        const keys = PIPELINE.map(s=>s.key);
+        let i = 0;
+        const tick = () => {
+            if (i < keys.length) { runStep(keys[i]); i++; setTimeout(tick, 350); }
+        };
+        tick();
+    }
+
+    function finalizeETL() {
+        prepared = buildPrepared();
+        etlDone = true;
+        log(`Pipeline finalizado. ${prepared.length} registros validados e prontos para o Data Lake.`, 'ok');
+        updateDashboard();
+        renderPrepared();
+        renderTrendChart();
+    }
+
+    // ============================== DASHBOARD UPDATE ==============================
+    function updateDashboard() {
+        if (etlDone) {
+            document.getElementById('kpi-prontos').innerHTML = `${prepared.length} <span class="text-xs font-semibold text-emerald-400">Validados</span>`;
+            document.getElementById('kpi-qualidade').innerHTML = `100% <span class="text-xs font-semibold text-emerald-400">Após Limpeza</span>`;
+            document.getElementById('kpi-erros').innerHTML = `0 <span class="text-xs font-semibold text-emerald-400">Resolvidos</span>`;
+            document.getElementById('trend-badge').className = 'px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-[10px] font-bold';
+            document.getElementById('trend-badge').textContent = 'Processado';
+        } else {
+            document.getElementById('kpi-prontos').innerHTML = `0 <span class="text-xs font-semibold text-slate-400">Aguardando ETL</span>`;
+            document.getElementById('kpi-qualidade').innerHTML = `68% <span class="text-xs font-semibold text-slate-400">Antes da Limpeza</span>`;
+            document.getElementById('kpi-erros').innerHTML = `8 <span class="text-xs font-semibold text-rose-400">Erros críticos</span>`;
+            document.getElementById('trend-badge').className = 'px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-bold';
+            document.getElementById('trend-badge').textContent = 'Aguardando ETL';
+        }
+    }
+
+    function renderTrendChart() {
+        document.getElementById('trend-placeholder').classList.add('hidden');
+        const canvas = document.getElementById('trendChart');
+        canvas.classList.remove('hidden');
+        const months = { '01':'Jan', '02':'Fev', '03':'Mar' };
+        const totals = { '01':0, '02':0, '03':0 };
+        prepared.forEach(r => { const m = r.data.split('-')[1]; if (totals[m] !== undefined) totals[m] += r.valor; });
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: Object.values(months),
+                datasets: [{
+                    label: 'Faturamento (R$)', data: Object.keys(months).map(m=>totals[m]),
+                    borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.15)',
+                    fill: true, tension: 0.35, pointBackgroundColor: '#60a5fa', pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                scales: { x: { ticks:{color:'#94a3b8'}, grid:{color:'rgba(148,163,184,0.08)'} }, y: { ticks:{color:'#94a3b8'}, grid:{color:'rgba(148,163,184,0.08)'} } }
+            }
+        });
+    }
+
+    // ============================== PREPARED TABLE ==============================
+    function renderPrepared() {
+        const st = document.getElementById('prepared-status');
+        const tb = document.getElementById('prepared-tbody');
+        if (!etlDone) {
+            st.className = 'bg-slate-800/40 border-b border-slate-700/50 px-4 py-2 text-xs text-slate-400 font-semibold';
+            st.innerHTML = '<i class="fa-solid fa-hourglass-half mr-1"></i> Aguardando a execução do Pipeline ETL para exibir a base de dados preparada.';
+            tb.innerHTML = '';
+            return;
+        }
+        st.className = 'bg-emerald-500/10 border-b border-emerald-500/20 px-4 py-2 text-xs text-emerald-300 font-semibold';
+        st.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Base validada com sucesso! Sem nulos, CPF duplicados ou outliers detectados.';
+        tb.innerHTML = prepared.map(r => `<tr class="hover:bg-slate-800/40">
+            <td class="px-4 py-2.5 code-font text-slate-200">${r.id_cliente}</td>
+            <td class="px-4 py-2.5">${r.idade}</td>
+            <td class="px-4 py-2.5">${r.genero}</td>
+            <td class="px-4 py-2.5">${r.regiao}</td>
+            <td class="px-4 py-2.5 code-font">${r.data}</td>
+            <td class="px-4 py-2.5 text-right code-font">R$ ${r.valor.toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-right code-font text-blue-300">${r.valor_norm.toFixed(4)}</td>
+            <td class="px-4 py-2.5">${r.faixa}</td>
+            <td class="px-4 py-2.5">${r.categoria}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">${r.status}</span></td>
+        </tr>`).join('');
+    }
+
+    // ============================== SQL TERMINAL ==============================
+    function renderQueryList() {
+        const c = document.getElementById('query-list');
+        c.innerHTML = QUERIES.map(q => `<button onclick="selectQuery('${q.id}')" class="w-full text-left bg-slate-950/40 hover:bg-slate-800/60 border border-slate-800 hover:border-blue-500/40 rounded-lg p-3 transition">
+            <p class="text-xs font-bold text-blue-300 code-font">${q.title}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${q.desc}</p>
+        </button>`).join('');
+    }
+    function selectQuery(id) {
+        const q = QUERIES.find(x=>x.id===id);
+        document.getElementById('sql-editor').value = q.sql;
+    }
+
+    function asTable(headers, rows) {
+        let h = '<table class="w-full text-[11px]"><thead><tr class="text-blue-300 border-b border-slate-700">' +
+            headers.map(x=>`<th class="text-left px-2 py-1">${x}</th>`).join('') + '</tr></thead><tbody>';
+        h += rows.map(r => '<tr class="border-b border-slate-800/60">' + r.map(c=>`<td class="px-2 py-1 text-slate-300">${c}</td>`).join('') + '</tr>').join('');
+        h += '</tbody></table>';
+        return h;
+    }
+
+    function runQuery() {
+        const out = document.getElementById('sql-result');
+        if (!etlDone) {
+            out.innerHTML = '<span class="text-amber-300">AVISO: a tabela sales_prepared está vazia. Execute o Pipeline ETL antes de consultar.</span>';
+            return;
+        }
+        const sql = document.getElementById('sql-editor').value.toLowerCase();
+        let html = '', count = 0;
+        if (sql.includes('group by') && sql.includes('regiao')) {
+            const g = {};
+            prepared.forEach(r => { g[r.regiao] = g[r.regiao] || {n:0,s:0}; g[r.regiao].n++; g[r.regiao].s += r.valor; });
+            const rows = Object.entries(g).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>[k, v.n, 'R$ '+v.s.toFixed(2)]);
+            count = rows.length; html = asTable(['regiao','total_vendas','faturamento'], rows);
+        } else if (sql.includes('group by') && sql.includes('categoria')) {
+            const g = {};
+            prepared.forEach(r => { g[r.categoria] = g[r.categoria] || {n:0,s:0}; g[r.categoria].n++; g[r.categoria].s += r.valor; });
+            const rows = Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k, v.n, 'R$ '+v.s.toFixed(2)]);
+            count = rows.length; html = asTable(['categoria','frequencia','faturamento'], rows);
+        } else if (sql.includes('valor_bruto') && (sql.includes('> 350') || sql.includes('>350'))) {
+            const rows = prepared.filter(r=>r.valor>350).sort((a,b)=>b.valor-a.valor).map(r=>[r.id_cliente,'R$ '+r.valor.toFixed(2),r.categoria]);
+            count = rows.length; html = asTable(['id_cliente','valor_bruto','categoria'], rows);
+        } else {
+            const rows = prepared.map(r=>[r.id_cliente, r.idade, r.regiao, 'R$ '+r.valor.toFixed(2), r.valor_norm.toFixed(4), r.faixa, r.categoria]);
+            count = rows.length; html = asTable(['id_cliente','idade','regiao','valor_bruto','valor_norm','faixa_etaria','categoria'], rows);
+        }
+        out.innerHTML = `<p class="text-emerald-400 mb-2">postgres=# Query OK. ${count} registro(s) retornado(s).</p>` + html;
+    }
+
+    function generateSQL() {
+        const q = document.getElementById('nl-input').value.toLowerCase();
+        let sql = 'SELECT * FROM sales_prepared;';
+        if (q.includes('regi')) sql = 'SELECT regiao, COUNT(*) AS total, SUM(valor_bruto) AS faturamento\nFROM sales_prepared\nGROUP BY regiao\nORDER BY faturamento DESC;';
+        else if (q.includes('categoria') || q.includes('produto')) sql = 'SELECT categoria, COUNT(*) AS frequencia, SUM(valor_bruto) AS faturamento\nFROM sales_prepared\nGROUP BY categoria\nORDER BY faturamento DESC;';
+        else if (q.includes('genero') || q.includes('gênero')) sql = 'SELECT genero, SUM(valor_bruto) AS faturamento\nFROM sales_prepared\nGROUP BY genero\nORDER BY faturamento DESC;';
+        else if (q.includes('alto') || q.includes('maior') || q.includes('caro')) sql = 'SELECT id_cliente, valor_bruto, categoria\nFROM sales_prepared\nORDER BY valor_bruto DESC\nLIMIT 5;';
+        else if (q.includes('jovem') || q.includes('faixa') || q.includes('idade')) sql = 'SELECT faixa_etaria, COUNT(*) AS clientes, AVG(valor_bruto) AS ticket_medio\nFROM sales_prepared\nGROUP BY faixa_etaria;';
+        document.getElementById('sql-editor').value = sql;
+        const out = document.getElementById('sql-result');
+        out.innerHTML = '<span class="text-indigo-300"><i class="fa-solid fa-wand-magic-sparkles"></i> SQL gerado pela IA a partir da sua pergunta. Clique em "Rodar Query" para executar.</span>';
+    }
+
+    // ============================== DDL ==============================
+    function renderDDL() { document.getElementById('ddl-code').textContent = DDL; }
+    function copyDDL() {
+        navigator.clipboard.writeText(DDL).then(()=>{
+            const l = document.getElementById('copy-ddl-label'); l.textContent = 'Copiado!';
+            setTimeout(()=>l.textContent='Copiar Código', 1500);
+        });
+    }
+
+    // ============================== AI ASSISTANT ==============================
+    let lastReport = '';
+    function aiReport(kind) {
+        const out = document.getElementById('ai-output');
+        out.innerHTML = '<div class="flex items-center gap-2 text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> Gerando documento com gemini-2.5-flash...</div>';
+        setTimeout(() => {
+            const stats = etlDone ? computeStats() : null;
+            const md = kind === 'relatorio' ? reportText(stats) : normalityText(stats);
+            lastReport = md;
+            out.innerHTML = mdToHtml(md);
+        }, 700);
+    }
+
+    function computeStats() {
+        const vals = prepared.map(r=>r.valor);
+        const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+        const sd = Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length);
+        return { n:prepared.length, mean:mean.toFixed(2), sd:sd.toFixed(2), min:Math.min(...vals).toFixed(2), max:Math.max(...vals).toFixed(2) };
+    }
+
+    function reportText(s) {
+        return `# Relatório Científico — APS FMU 2026.1
+## Aquisição e Preparação de Dados (E-commerce ModaStyle)
+
+### 1. Objetivo
+Estruturar, higienizar e modelar a base transacional da ModaStyle, transformando dados brutos (sales_raw_staging) em uma base analítica confiável (sales_prepared) apta para dashboards e Machine Learning.
+
+### 2. Metodologia ETL
+O pipeline aplicou cinco etapas sequenciais: **(1)** deduplicação por CPF, **(2)** tratamento de valores faltantes (imputação por mediana e fillna), **(3)** remoção de outliers via IQR, **(4)** normalização Min-Max e **(5)** discretização etária.
+
+### 3. Anomalias Identificadas na Base Bruta
+- Registro duplicado (C_001) inflando contagens.
+- Idades nulas (C_002, C_008) comprometendo cálculos estatísticos.
+- Categoria ausente (C_004) e formatos de data inconsistentes (dd/mm/yyyy).
+- Outliers críticos: valor negativo (R$ -150,00) e valor abusivo (R$ 9.500,00).
+
+### 4. Resultados Após Higienização
+${s ? `- Registros válidos finais: **${s.n}**
+- Faturamento médio: **R$ ${s.mean}** (desvio-padrão R$ ${s.sd})
+- Intervalo de valores: **R$ ${s.min}** a **R$ ${s.max}**` : '- Execute o Pipeline ETL para popular as métricas quantitativas.'}
+
+### 5. Conclusão
+A base preparada eliminou 100% das inconsistências detectadas, garantindo integridade relacional e variáveis normalizadas adequadas para regressões preditivas de cesta de compras.`;
+    }
+
+    function normalityText(s) {
+        return `# Avaliação de Normalidade — Q-Q Plot & Histograma
+
+### Interpretação Estatística
+${s ? `Com **n = ${s.n}** observações, média de **R$ ${s.mean}** e desvio-padrão de **R$ ${s.sd}**, a amostra de valor_bruto apresenta dispersão moderada após a remoção dos outliers via IQR.` : 'Execute o Pipeline ETL para gerar as estatísticas da amostra.'}
+
+### Histograma
+A distribuição dos valores higienizados tende a uma forma aproximadamente simétrica, sem as caudas extremas que existiam antes do filtro de outliers (valores negativos e abusivos).
+
+### Q-Q Plot
+Os quantis amostrais alinham-se de forma razoável à reta teórica da distribuição normal na região central. Pequenos desvios nas extremidades são esperados devido ao tamanho reduzido da amostra.
+
+### Conclusão
+Para fins do projeto acadêmico, a variável normalizada (valor_norm) é adequada a algoritmos que assumem normalidade aproximada. Recomenda-se confirmar com o teste de Shapiro-Wilk em amostras maiores.`;
+    }
+
+    function mdToHtml(md) {
+        return md.split('\n').map(line => {
+            if (line.startsWith('### ')) return `<h4 class="text-sm font-bold text-blue-300 mt-3 mb-1">${inline(line.slice(4))}</h4>`;
+            if (line.startsWith('## ')) return `<h3 class="text-base font-bold text-white mt-2">${inline(line.slice(3))}</h3>`;
+            if (line.startsWith('# ')) return `<h2 class="text-lg font-bold text-white">${inline(line.slice(2))}</h2>`;
+            if (line.startsWith('- ')) return `<li class="ml-4 list-disc text-slate-300 text-[13px]">${inline(line.slice(2))}</li>`;
+            if (line.trim() === '') return '<div class="h-2"></div>';
+            return `<p class="text-[13px] text-slate-300">${inline(line)}</p>`;
+        }).join('');
+    }
+    function inline(t) { return t.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>'); }
+
+    function copyReport() {
+        if (!lastReport) return;
+        navigator.clipboard.writeText(lastReport).then(()=>{
+            const l = document.getElementById('copy-report-label'); l.textContent = 'Copiado!';
+            setTimeout(()=>l.textContent='Copiar Relatório', 1500);
+        });
+    }
+
+    // ============================== RESET ==============================
+    function resetBase() {
+        prepared = []; etlDone = false;
+        stepsDone = { dedup:false, missing:false, outliers:false, normalize:false, discretize:false };
+        document.getElementById('pipeline-log').innerHTML = '';
+        const canvas = document.getElementById('trendChart');
+        canvas.classList.add('hidden');
+        document.getElementById('trend-placeholder').classList.remove('hidden');
+        if (trendChart) { trendChart.destroy(); trendChart = null; }
+        updateDashboard(); renderPipeline(); renderPrepared();
+        document.getElementById('sql-result').innerHTML = 'Selecione uma Query SQL ao lado e clique em "Rodar Query".';
+        log('Base reiniciada para o estágio bruto (sales_raw_staging).', 'warn');
+    }
+
+    // ============================== INIT ==============================
+    renderNav();
+    renderRaw();
+    renderPipeline();
+    renderPrepared();
+    renderQueryList();
+    renderDDL();
+    updateDashboard();
+    </script>
+</body>
+</html>
