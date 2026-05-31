@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechLife Analytics - Projeto Acadêmico & Banco de Dados</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        h1, h2, h3, .serif { font-family: 'Merriweather', serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Scrollbar Customizada */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Animações de Slide */
+        .slide-content { display: none; opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .slide-content.active { display: flex; opacity: 1; transform: translateY(0); }
+        
+        /* Vidro/Glassmorphism */
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-hidden">
+
+    <!-- BARRA DE NAVEGAÇÃO SUPERIOR -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex justify-between items-center z-50 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-brain text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wide">TechLife Analytics</h1>
+                <p class="text-xs text-slate-400">FMU - Aquisição e Preparação de Dados</p>
+            </div>
+        </div>
+        <div class="flex bg-slate-800 p-1 rounded-lg border border-slate-700">
+            <button onclick="switchMode('presentation')" id="btn-mode-presentation" class="px-4 py-2 text-sm font-semibold rounded-md bg-indigo-500 text-white shadow transition">
+                <i class="fa-solid fa-person-chalkboard mr-2"></i> Trabalho Acadêmico
+            </button>
+            <button onclick="switchMode('database')" id="btn-mode-database" class="px-4 py-2 text-sm font-semibold rounded-md text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-database mr-2"></i> Banco de Dados / App
+            </button>
+        </div>
+    </header>
+
+    <!-- MODO 1: TRABALHO ACADÊMICO (SLIDES) -->
+    <main id="mode-presentation" class="flex-grow relative flex flex-col bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')]">
+        <div class="flex-grow flex items-center justify-center p-8 relative">
+            
+            <!-- Slide 1: Capa -->
+            <div class="slide-content active flex-col items-center text-center max-w-4xl space-y-6" id="slide-1">
+                <span class="px-4 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full text-xs font-bold uppercase tracking-widest">
+                    Projeto Acadêmico Estrutural
+                </span>
+                <h2 class="text-5xl md:text-6xl font-bold leading-tight text-white serif">
+                    Saúde Mental e Desempenho em TI
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl leading-relaxed">
+                    Análise e modelagem do questionário de fatores de risco, esgotamento (Burnout) e produtividade de profissionais da área de Tecnologia.
+                </p>
+            </div>
+
+            <!-- Slide 2: Contexto e Dicionário -->
+            <div class="slide-content flex-col w-full max-w-5xl space-y-6" id="slide-2">
+                <div class="border-l-4 border-indigo-500 pl-4">
+                    <p class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Metodologia</p>
+                    <h2 class="text-3xl font-bold text-white serif mt-1">Dicionário de Dados</h2>
+                </div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    A base originária do Kaggle possui 25 variáveis clínicas e laborais. Para a modelagem do banco de dados, classificamos as variáveis primárias em três grandes grupos analíticos:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                    <div class="glass p-6 rounded-xl border-t-4 border-t-blue-500">
+                        <i class="fa-solid fa-ruler text-blue-400 text-2xl mb-3"></i>
+                        <h3 class="text-lg font-bold text-white mb-2">Quantitativas Contínuas</h3>
+                        <p class="text-xs text-slate-400">Variáveis fracionárias de medição de tempo de exposição.</p>
+                        <ul class="text-xs text-slate-300 mt-3 space-y-2 list-disc pl-4">
+                            <li>Horas Trabalhadas</li>
+                            <li>Horas Extras</li>
+                            <li>Horas de Descanso</li>
+                            <li>Tempo de Tela</li>
+                        </ul>
+                    </div>
+                    <div class="glass p-6 rounded-xl border-t-4 border-t-emerald-500">
+                        <i class="fa-solid fa-tags text-emerald-400 text-2xl mb-3"></i>
+                        <h3 class="text-lg font-bold text-white mb-2">Qualitativas Nominais</h3>
+                        <p class="text-xs text-slate-400">Categorias descritivas sem hierarquia de valor.</p>
+                        <ul class="text-xs text-slate-300 mt-3 space-y-2 list-disc pl-4">
+                            <li>Gênero</li>
+                            <li>Área de Atuação (DevOps, Data Scientist, Backend)</li>
+                            <li>Modelo de Trabalho (Remoto, Híbrido, Presencial)</li>
+                        </ul>
+                    </div>
+                    <div class="glass p-6 rounded-xl border-t-4 border-t-amber-500">
+                        <i class="fa-solid fa-stairs text-amber-400 text-2xl mb-3"></i>
+                        <h3 class="text-lg font-bold text-white mb-2">Qualitativas Ordinais</h3>
+                        <p class="text-xs text-slate-400">Dados categóricos que possuem uma ordem intrínseca.</p>
+                        <ul class="text-xs text-slate-300 mt-3 space-y-2 list-disc pl-4">
+                            <li>Grau de Burnout (Low, Moderate, High)</li>
+                            <li>Tamanho da Companhia (Startup, MNC, Large)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Inconsistências -->
+            <div class="slide-content flex-col w-full max-w-5xl space-y-6" id="slide-3">
+                <div class="border-l-4 border-indigo-500 pl-4">
+                    <p class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Limpeza de Dados</p>
+                    <h2 class="text-3xl font-bold text-white serif mt-1">Tratamento de Anomalias (ETL)</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-4">
+                    <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <p>A fase de <strong>Staging</strong> (carga bruta) revelou falhas críticas de preenchimento que afetam a integridade do banco de dados relacional:</p>
+                        <div class="bg-red-950/30 border border-red-900/50 p-4 rounded-xl space-y-3">
+                            <div class="flex gap-3 items-start">
+                                <i class="fa-solid fa-circle-exclamation text-red-400 mt-1"></i>
+                                <div>
+                                    <strong class="text-white text-xs">Outliers de Input Numérico:</strong>
+                                    <p class="text-[11px] text-slate-400">Registros de <code>Horas Extras = -10.0h</code> e <code>Tempo de Tela = 100h/dia</code> (Fisicamente impossível).</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <i class="fa-solid fa-ghost text-red-400 mt-1"></i>
+                                <div>
+                                    <strong class="text-white text-xs">Valores Faltantes (NULL):</strong>
+                                    <p class="text-[11px] text-slate-400">Ausência de dados no campo "Horas de Descanso" em alguns questionários.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass p-6 rounded-xl border-indigo-500/30">
+                        <h3 class="text-white font-bold mb-3 flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-indigo-400"></i> Resolução Adotada</h3>
+                        <ul class="space-y-3 text-xs text-slate-300">
+                            <li><strong class="text-emerald-400">Deduplicação:</strong> Fusão de linhas baseada no ID do profissional.</li>
+                            <li><strong class="text-emerald-400">Imputação (UA 36007):</strong> Preenchimento dos Nulos de descanso com a Mediana global (5.0h) para não distorcer a amostra.</li>
+                            <li><strong class="text-emerald-400">Corte IQR (UA 39739):</strong> Aplicação de módulo nas horas negativas e truncamento do tempo de tela para limites viáveis (máx 24h).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Arquitetura DDL -->
+            <div class="slide-content flex-col w-full max-w-5xl space-y-6" id="slide-4">
+                <div class="border-l-4 border-indigo-500 pl-4">
+                    <p class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Modelagem</p>
+                    <h2 class="text-3xl font-bold text-white serif mt-1">Arquitetura de Banco de Dados Físico</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+                    <div class="space-y-4 text-sm text-slate-300">
+                        <p>A arquitetura foi implementada em PostgreSQL utilizando a abordagem <strong>Star Schema</strong>. Isso separa os atributos categóricos do profissional das suas métricas de estresse transacionais.</p>
+                        <ul class="space-y-2 list-disc pl-4 text-xs text-slate-400">
+                            <li><strong>Integridade Referencial:</strong> Foreign Keys garantem que métricas pertençam a profissionais válidos.</li>
+                            <li><strong>Check Constraints:</strong> Bloqueios em nível de banco de dados (`horas_extras >= 0`) para prevenir erros futuros de aplicação.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-[#0d1117] p-4 rounded-xl border border-slate-700 code-font text-[10px] text-slate-300 overflow-hidden shadow-inner leading-loose">
+                        <span class="text-slate-500">-- Tabela Dimensão</span><br>
+                        <span class="text-pink-400">CREATE TABLE</span> dim_profissionais (<br>
+                        &nbsp;&nbsp;id VARCHAR(10) <span class="text-blue-400">PRIMARY KEY</span>,<br>
+                        &nbsp;&nbsp;idade INT <span class="text-blue-400">CHECK</span> (idade > 0),<br>
+                        &nbsp;&nbsp;area_atuacao VARCHAR(50)<br>
+                        );<br><br>
+                        <span class="text-slate-500">-- Tabela Fato</span><br>
+                        <span class="text-pink-400">CREATE TABLE</span> fato_saude_ocupacional (<br>
+                        &nbsp;&nbsp;id_reg <span class="text-blue-400">SERIAL PRIMARY KEY</span>,<br>
+                        &nbsp;&nbsp;id_prof VARCHAR <span class="text-blue-400">REFERENCES</span> dim_profissionais,<br>
+                        &nbsp;&nbsp;burnout_score DECIMAL(5,2)<br>
+                        );
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Chamada para Prática -->
+            <div class="slide-content flex-col items-center text-center max-w-3xl space-y-6" id="slide-5">
+                <i class="fa-solid fa-server text-6xl text-indigo-500 mb-2"></i>
+                <h2 class="text-4xl font-bold text-white serif">Ambiente Prático</h2>
+                <p class="text-slate-400 leading-relaxed">
+                    A teoria de governança de dados deve ser validada na prática. A seguir, utilizaremos o simulador integrado para visualizar a base crua (<i>Staging</i>), executar a pipeline de limpeza (<i>ETL</i>) e realizar consultas SQL diretamente nos dados higienizados.
+                </p>
+                <button onclick="switchMode('database')" class="mt-6 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-bold text-white transition shadow-lg shadow-indigo-600/30">
+                    Acessar Banco de Dados Integrado <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Controles dos Slides -->
+        <div class="bg-slate-900 border-t border-slate-800 p-4 flex justify-between items-center z-10 shrink-0">
+            <button onclick="prevSlide()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-md text-sm font-semibold transition">
+                <i class="fa-solid fa-chevron-left mr-1"></i> Anterior
+            </button>
+            <div class="text-sm font-mono text-slate-400 bg-slate-950 px-4 py-1 rounded-full border border-slate-800" id="slide-counter">
+                1 / 5
+            </div>
+            <button onclick="nextSlide()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-md text-sm font-semibold transition">
+                Próximo <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- MODO 2: BANCO DE DADOS & SIMULADOR ETL -->
+    <main id="mode-database" class="hidden flex-grow flex flex-col md:flex-row overflow-hidden bg-slate-950">
+        
+        <!-- Sidebar do App -->
+        <aside class="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-row md:flex-col overflow-x-auto shrink-0 p-3 gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-2 py-2 hidden md:block">Visões de Dados</p>
+            
+            <button onclick="switchAppTab('dashboard')" id="tab-btn-dashboard" class="app-tab flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition bg-indigo-600 text-white shrink-0">
+                <i class="fa-solid fa-chart-pie w-4"></i> Dashboard
+            </button>
+            <button onclick="switchAppTab('raw')" id="tab-btn-raw" class="app-tab flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-400 hover:bg-slate-800 shrink-0">
+                <i class="fa-solid fa-file-csv w-4"></i> Tabela Staging (Crua)
+            </button>
+            <button onclick="switchAppTab('etl')" id="tab-btn-etl" class="app-tab flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-400 hover:bg-slate-800 shrink-0">
+                <i class="fa-solid fa-filter w-4"></i> Pipeline ETL
+            </button>
+            <button onclick="switchAppTab('prepared')" id="tab-btn-prepared" class="app-tab flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-400 hover:bg-slate-800 shrink-0">
+                <i class="fa-solid fa-table-list w-4"></i> Base Higienizada
+            </button>
+            <button onclick="switchAppTab('sql')" id="tab-btn-sql" class="app-tab flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-400 hover:bg-slate-800 shrink-0">
+                <i class="fa-solid fa-terminal w-4"></i> Console SQL
+            </button>
+        </aside>
+
+        <!-- Viewport do App -->
+        <div class="flex-grow p-6 overflow-y-auto w-full">
+            
+            <!-- App Tab: Dashboard -->
+            <section id="app-tab-dashboard" class="app-section space-y-6 block">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white serif">Dashboard de Integridade</h2>
+                        <p class="text-sm text-slate-400 mt-1">Métricas da tabela de fatores de estresse e fadiga.</p>
+                    </div>
+                    <button onclick="resetData()" class="px-3 py-1.5 border border-slate-700 hover:bg-slate-800 text-xs rounded transition text-slate-300">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Resetar Banco
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Registros Carregados</p>
+                        <h3 class="text-3xl font-black text-white" id="dash-total">8</h3>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Anomalias Críticas</p>
+                        <h3 class="text-3xl font-black text-red-400" id="dash-anomalies">4</h3>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Valores Nulos (Missing)</p>
+                        <h3 class="text-3xl font-black text-amber-400" id="dash-nulls">2</h3>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Status da Base</p>
+                        <h3 class="text-lg font-black text-slate-300 mt-2" id="dash-status">Crua (Não Confiável)</h3>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 h-80">
+                    <h3 class="text-sm font-bold text-slate-300 mb-4">Correlação: Horas Extras vs Nível de Burnout</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="burnoutChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Tab: Raw Data -->
+            <section id="app-tab-raw" class="app-section space-y-4 hidden">
+                <h2 class="text-2xl font-bold text-white serif">Base Bruta: `tech_health_raw_staging`</h2>
+                <p class="text-sm text-slate-400">Dados ingeridos diretamente do arquivo CSV sem tratamento.</p>
+                
+                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-slate-800 text-slate-400">
+                                <tr>
+                                    <th class="p-3">ID</th>
+                                    <th class="p-3">Idade</th>
+                                    <th class="p-3">Gênero</th>
+                                    <th class="p-3">Área</th>
+                                    <th class="p-3">Modelo Trab</th>
+                                    <th class="p-3 text-right">Horas Trab</th>
+                                    <th class="p-3 text-right">Horas Extras</th>
+                                    <th class="p-3 text-right">Horas Descanso</th>
+                                    <th class="p-3 text-right">Tempo Tela</th>
+                                    <th class="p-3 text-right">Escore Burnout</th>
+                                    <th class="p-3">Erro Sistêmico</th>
+                                </tr>
+                            </thead>
+                            <tbody id="raw-tbody" class="divide-y divide-slate-800 text-slate-300">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Tab: ETL -->
+            <section id="app-tab-etl" class="app-section space-y-6 hidden">
+                <h2 class="text-2xl font-bold text-white serif">Execução do Pipeline ETL</h2>
+                <p class="text-sm text-slate-400">As operações matemáticas de limpeza aplicadas em lote.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <div id="etl-step-1" class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex justify-between items-center transition">
+                            <div>
+                                <h4 class="font-bold text-white text-sm">1. Remoção de Duplicados</h4>
+                                <p class="text-xs text-slate-500">Garante a restrição de Chave Primária (PK).</p>
+                            </div>
+                            <button onclick="runEtlStep(1)" id="btn-etl-1" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded">Executar</button>
+                        </div>
+                        <div id="etl-step-2" class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex justify-between items-center opacity-50 pointer-events-none transition">
+                            <div>
+                                <h4 class="font-bold text-white text-sm">2. Imputação de Faltantes</h4>
+                                <p class="text-xs text-slate-500">Preenche NULLs em Descanso com a Mediana.</p>
+                            </div>
+                            <button onclick="runEtlStep(2)" id="btn-etl-2" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded">Executar</button>
+                        </div>
+                        <div id="etl-step-3" class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex justify-between items-center opacity-50 pointer-events-none transition">
+                            <div>
+                                <h4 class="font-bold text-white text-sm">3. Tratamento IQR (Outliers)</h4>
+                                <p class="text-xs text-slate-500">Ajusta horas negativas e tempo de tela irreal.</p>
+                            </div>
+                            <button onclick="runEtlStep(3)" id="btn-etl-3" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded">Executar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-black/50 border border-slate-800 rounded-xl p-4 font-mono text-[11px] text-green-400 overflow-y-auto h-64 shadow-inner" id="console-output">
+                        <p class="text-slate-500">-- Console de Processamento Iniciado</p>
+                        <p class="text-slate-500">Aguardando comandos ETL...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Tab: Prepared -->
+            <section id="app-tab-prepared" class="app-section space-y-4 hidden">
+                <h2 class="text-2xl font-bold text-white serif">Base Higienizada: `fato_saude_ocupacional`</h2>
+                <p class="text-sm text-slate-400">Banco de dados limpo, íntegro e pronto para inserção no Data Warehouse.</p>
+                
+                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-slate-800 text-slate-400">
+                                <tr>
+                                    <th class="p-3">ID</th>
+                                    <th class="p-3">Idade</th>
+                                    <th class="p-3">Área</th>
+                                    <th class="p-3">Modelo Trab</th>
+                                    <th class="p-3 text-right">Horas Trab</th>
+                                    <th class="p-3 text-right">Horas Extras</th>
+                                    <th class="p-3 text-right">Horas Descanso</th>
+                                    <th class="p-3 text-right">Tempo Tela</th>
+                                    <th class="p-3 text-right font-bold text-indigo-400">Burnout Ajustado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prepared-tbody" class="divide-y divide-slate-800 text-slate-300">
+                                <tr><td colspan="9" class="p-8 text-center text-slate-500">Execute o Pipeline ETL para visualizar os dados higienizados.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Tab: SQL -->
+            <section id="app-tab-sql" class="app-section space-y-6 hidden">
+                <h2 class="text-2xl font-bold text-white serif">Terminal PostgreSQL Integrado</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2 col-span-1 h-fit">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-3">Consultas de Análise</p>
+                        <button onclick="setQuery(1)" class="w-full text-left p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs text-indigo-300 font-mono transition">
+                            -- 1. Riscos de Burnout Alto<br>SELECT id, área... WHERE burnout > 6;
+                        </button>
+                        <button onclick="setQuery(2)" class="w-full text-left p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs text-indigo-300 font-mono transition">
+                            -- 2. Estresse por Modelo Trab.<br>SELECT modelo, AVG(burnout)...
+                        </button>
+                        <button onclick="setQuery(3)" class="w-full text-left p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs text-indigo-300 font-mono transition">
+                            -- 3. Exposição de Tela Extrema<br>SELECT id, tempo_tela... ORDER BY DESC;
+                        </button>
+                    </div>
+                    
+                    <div class="col-span-2 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-inner">
+                            <div class="bg-slate-800 px-4 py-2 flex justify-between items-center border-b border-slate-700">
+                                <span class="text-xs font-mono text-slate-400">console.sql</span>
+                                <button onclick="runQuery()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold transition flex items-center">
+                                    <i class="fa-solid fa-play mr-2"></i> Run
+                                </button>
+                            </div>
+                            <textarea id="sql-editor" class="w-full h-32 bg-slate-950 text-emerald-400 p-4 text-sm code-font focus:outline-none resize-none" spellcheck="false">SELECT * FROM fato_saude_ocupacional;</textarea>
+                        </div>
+                        
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 min-h-[200px] overflow-auto">
+                            <p class="text-xs font-bold text-slate-500 uppercase mb-3">Data Output</p>
+                            <table class="w-full text-left text-xs whitespace-nowrap" id="sql-output-table">
+                                <thead class="text-slate-400 border-b border-slate-700" id="sql-output-head"></thead>
+                                <tbody class="text-slate-300 divide-y divide-slate-800" id="sql-output-body">
+                                    <tr><td class="pt-2 text-slate-500">Clique em Run para executar a query.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // --- 1. LÓGICA DE APRESENTAÇÃO DE SLIDES ---
+        let currentSlide = 1;
+        const totalSlides = 5;
+
+        function updateSlideDisplay() {
+            for (let i = 1; i <= totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                if (i === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            }
+            document.getElementById('slide-counter').innerText = `${currentSlide} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) { currentSlide++; updateSlideDisplay(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) { currentSlide--; updateSlideDisplay(); }
+        }
+
+        // Navegação por teclado
+        document.addEventListener('keydown', (e) => {
+            const presMode = document.getElementById('mode-presentation').style.display !== 'none';
+            if (presMode) {
+                if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if (e.key === 'ArrowLeft') prevSlide();
+            }
+        });
+
+        // Alternar entre Presentation e App
+        function switchMode(mode) {
+            const presMode = document.getElementById('mode-presentation');
+            const appMode = document.getElementById('mode-database');
+            const btnPres = document.getElementById('btn-mode-presentation');
+            const btnApp = document.getElementById('btn-mode-database');
+
+            if (mode === 'presentation') {
+                presMode.classList.remove('hidden');
+                presMode.classList.add('flex');
+                appMode.classList.add('hidden');
+                
+                btnPres.classList.replace('text-slate-400', 'text-white');
+                btnPres.classList.replace('hover:text-white', 'bg-indigo-500');
+                btnApp.classList.replace('bg-indigo-500', 'hover:text-white');
+                btnApp.classList.replace('text-white', 'text-slate-400');
+                btnApp.classList.remove('shadow');
+            } else {
+                presMode.classList.add('hidden');
+                presMode.classList.remove('flex');
+                appMode.classList.remove('hidden');
+                
+                btnApp.classList.replace('text-slate-400', 'text-white');
+                btnApp.classList.replace('hover:text-white', 'bg-indigo-500');
+                btnApp.classList.add('shadow');
+                btnPres.classList.replace('bg-indigo-500', 'hover:text-white');
+                btnPres.classList.replace('text-white', 'text-slate-400');
+                btnPres.classList.remove('shadow');
+
+                // Renderizar tabela crua na primeira vez que abre o app
+                if(!appInitialized) { initApp(); }
+            }
+        }
+
+        // --- 2. LÓGICA DO BANCO DE DADOS & ETL ---
+        // Simulação do CSV Base
+        const rawCSVData = [
+  { id_profissional: "P_001", idade: 50, genero: "Female", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 45.0, horas_extras: 0.0, reunioes: 5.0, satisfacao: 5.9, suporte_gerente: 5.1, horas_descanso: 5.9, tempo_ecra: 8.6, estresse: 4.8, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_002", idade: 36, genero: "Male", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 56.0, horas_extras: 4.0, reunioes: 6.0, satisfacao: 6.3, suporte_gerente: 5.2, horas_descanso: 7.1, tempo_ecra: 11.5, estresse: 6.7, burnout: 3.7, erro: "Nenhum" },
+  { id_profissional: "P_003", idade: 29, genero: "Male", area: "DevOps", modelo_trab: "Hybrid", horas_trab: 43.0, horas_extras: 2.0, reunioes: 6.0, satisfacao: 8.4, suporte_gerente: 5.9, horas_descanso: 5.1, tempo_ecra: 6.8, estresse: 4.5, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_004", idade: 42, genero: "Female", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 57.0, horas_extras: 9.0, reunioes: 4.0, satisfacao: 7.0, suporte_gerente: 3.2, horas_descanso: 6.9, tempo_ecra: 10.2, estresse: 6.1, burnout: 3.6, erro: "Nenhum" },
+  { id_profissional: "P_005", idade: 40, genero: "Female", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 49.0, horas_extras: 0.0, reunioes: 3.0, satisfacao: 5.6, suporte_gerente: 2.4, horas_descanso: 7.3, tempo_ecra: 11.9, estresse: 7.2, burnout: 3.5, erro: "Nenhum" },
+  { id_profissional: "P_006", idade: 44, genero: "Male", area: "Data Scientist", modelo_trab: "Onsite", horas_trab: 30.0, horas_extras: 0.0, reunioes: 5.0, satisfacao: 4.1, suporte_gerente: 3.8, horas_descanso: 8.5, tempo_ecra: 9.2, estresse: 2.6, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_007", idade: 32, genero: "Female", area: "Frontend Developer", modelo_trab: "Hybrid", horas_trab: 54.0, horas_extras: 3.0, reunioes: 6.0, satisfacao: 5.4, suporte_gerente: 3.0, horas_descanso: 7.5, tempo_ecra: 9.7, estresse: 7.3, burnout: 4.5, erro: "Nenhum" },
+  { id_profissional: "P_008", idade: 32, genero: "Male", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 51.0, horas_extras: 2.0, reunioes: 3.0, satisfacao: 6.0, suporte_gerente: 5.7, horas_descanso: 7.4, tempo_ecra: 8.0, estresse: 5.0, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_009", idade: 45, genero: "Female", area: "Product Manager", modelo_trab: "Remote", horas_trab: 55.0, horas_extras: 9.0, reunioes: 1.0, satisfacao: 3.7, suporte_gerente: 3.8, horas_descanso: 7.1, tempo_ecra: 8.4, estresse: 6.4, burnout: 3.0, erro: "Nenhum" },
+  { id_profissional: "P_010", idade: 45, genero: "Female", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 30.0, horas_extras: 1.0, reunioes: 3.0, satisfacao: 4.6, suporte_gerente: 6.8, horas_descanso: 9.1, tempo_ecra: 9.6, estresse: 3.7, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_011", idade: 24, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 49.0, horas_extras: 16.0, reunioes: 6.0, satisfacao: 1.4, suporte_gerente: 5.9, horas_descanso: 7.5, tempo_ecra: 5.8, estresse: 8.4, burnout: 4.5, erro: "Nenhum" },
+  { id_profissional: "P_012", idade: 43, genero: "Male", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 45.0, horas_extras: 7.0, reunioes: 5.0, satisfacao: 5.3, suporte_gerente: 3.7, horas_descanso: 6.2, tempo_ecra: 7.2, estresse: 5.5, burnout: 2.7, erro: "Nenhum" },
+  { id_profissional: "P_013", idade: 23, genero: "Male", area: "Product Manager", modelo_trab: "Onsite", horas_trab: 38.0, horas_extras: 3.0, reunioes: 5.0, satisfacao: 6.2, suporte_gerente: 1.3, horas_descanso: 6.1, tempo_ecra: 6.9, estresse: 7.7, burnout: 3.8, erro: "Nenhum" },
+  { id_profissional: "P_014", idade: 45, genero: "Male", area: "QA Engineer", modelo_trab: "Onsite", horas_trab: 52.0, horas_extras: 1.0, reunioes: 4.0, satisfacao: 8.3, suporte_gerente: 4.4, horas_descanso: 6.0, tempo_ecra: 9.0, estresse: 6.1, burnout: 2.5, erro: "Nenhum" },
+  { id_profissional: "P_015", idade: 51, genero: "Female", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 47.0, horas_extras: 7.0, reunioes: 5.0, satisfacao: 3.4, suporte_gerente: 7.3, horas_descanso: 6.6, tempo_ecra: 6.6, estresse: 4.7, burnout: 1.7, erro: "Nenhum" },
+  { id_profissional: "P_016", idade: 23, genero: "Female", area: "Frontend Developer", modelo_trab: "Hybrid", horas_trab: 60.0, horas_extras: 6.0, reunioes: 6.0, satisfacao: 8.3, suporte_gerente: 8.9, horas_descanso: 6.5, tempo_ecra: 10.3, estresse: 5.4, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_017", idade: 42, genero: "Male", area: "Data Scientist", modelo_trab: "Remote", horas_trab: 30.0, horas_extras: 7.0, reunioes: 8.0, satisfacao: 4.6, suporte_gerente: 5.1, horas_descanso: 5.7, tempo_ecra: 10.5, estresse: 5.4, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_018", idade: 54, genero: "Female", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 53.0, horas_extras: 6.0, reunioes: 1.0, satisfacao: 8.2, suporte_gerente: 4.6, horas_descanso: 8.8, tempo_ecra: 8.5, estresse: 5.9, burnout: 3.4, erro: "Nenhum" },
+  { id_profissional: "P_019", idade: 33, genero: "Male", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 52.0, horas_extras: 6.0, reunioes: 4.0, satisfacao: 9.9, suporte_gerente: 7.3, horas_descanso: 5.8, tempo_ecra: 8.5, estresse: 7.6, burnout: 2.9, erro: "Nenhum" },
+  { id_profissional: "P_020", idade: 43, genero: "Female", area: "Data Scientist", modelo_trab: "Remote", horas_trab: 41.0, horas_extras: 12.0, reunioes: 9.0, satisfacao: 5.3, suporte_gerente: 4.8, horas_descanso: 5.0, tempo_ecra: 7.5, estresse: 6.1, burnout: 2.7, erro: "Nenhum" },
+  { id_profissional: "P_021", idade: 46, genero: "Female", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 56.0, horas_extras: 10.0, reunioes: 2.0, satisfacao: 5.1, suporte_gerente: 1.8, horas_descanso: 8.4, tempo_ecra: 6.1, estresse: 6.9, burnout: 1.9, erro: "Nenhum" },
+  { id_profissional: "P_022", idade: 48, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 49.0, horas_extras: 9.0, reunioes: 5.0, satisfacao: 6.4, suporte_gerente: 2.5, horas_descanso: 9.5, tempo_ecra: 6.3, estresse: 5.3, burnout: 1.4, erro: "Nenhum" },
+  { id_profissional: "P_023", idade: 49, genero: "Male", area: "QA Engineer", modelo_trab: "Hybrid", horas_trab: 47.0, horas_extras: 2.0, reunioes: 3.0, satisfacao: 5.0, suporte_gerente: 5.3, horas_descanso: 4.6, tempo_ecra: 8.6, estresse: 7.4, burnout: 3.5, erro: "Nenhum" },
+  { id_profissional: "P_024", idade: 37, genero: "Male", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 50.0, horas_extras: 13.0, reunioes: 3.0, satisfacao: 7.3, suporte_gerente: 5.5, horas_descanso: 5.0, tempo_ecra: 7.7, estresse: 6.5, burnout: 4.2, erro: "Nenhum" },
+  { id_profissional: "P_025", idade: 36, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 57.0, horas_extras: 14.0, reunioes: 5.0, satisfacao: 7.7, suporte_gerente: 6.7, horas_descanso: 6.8, tempo_ecra: 8.1, estresse: 6.1, burnout: 3.0, erro: "Nenhum" },
+  { id_profissional: "P_026", idade: 24, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 41.0, horas_extras: 8.0, reunioes: 5.0, satisfacao: 6.3, suporte_gerente: 4.2, horas_descanso: 7.3, tempo_ecra: 11.5, estresse: 7.1, burnout: 3.2, erro: "Nenhum" },
+  { id_profissional: "P_027", idade: 28, genero: "Non-binary", area: "Software Engineer", modelo_trab: "Onsite", horas_trab: 45.0, horas_extras: 6.0, reunioes: 2.0, satisfacao: 2.3, suporte_gerente: 9.2, horas_descanso: 5.1, tempo_ecra: 4.6, estresse: 5.6, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_028", idade: 42, genero: "Male", area: "Product Manager", modelo_trab: "Remote", horas_trab: 65.0, horas_extras: 6.0, reunioes: 5.0, satisfacao: 4.3, suporte_gerente: 5.1, horas_descanso: 7.0, tempo_ecra: 10.7, estresse: 8.3, burnout: 4.5, erro: "Nenhum" },
+  { id_profissional: "P_029", idade: 30, genero: "Female", area: "Data Scientist", modelo_trab: "Remote", horas_trab: 42.0, horas_extras: 2.0, reunioes: 4.0, satisfacao: 5.5, suporte_gerente: 5.0, horas_descanso: 7.0, tempo_ecra: 8.1, estresse: 6.7, burnout: 2.4, erro: "Nenhum" },
+  { id_profissional: "P_030", idade: 39, genero: "Female", area: "Product Manager", modelo_trab: "Hybrid", horas_trab: 54.0, horas_extras: 5.0, reunioes: 2.0, satisfacao: 6.8, suporte_gerente: 3.7, horas_descanso: 8.8, tempo_ecra: 7.5, estresse: 4.2, burnout: 1.6, erro: "Nenhum" },
+  { id_profissional: "P_031", idade: 25, genero: "Male", area: "DevOps", modelo_trab: "Remote", horas_trab: 41.0, horas_extras: 7.0, reunioes: 1.0, satisfacao: 6.7, suporte_gerente: 1.9, horas_descanso: 7.8, tempo_ecra: 9.8, estresse: 7.8, burnout: 3.8, erro: "Nenhum" },
+  { id_profissional: "P_032", idade: 46, genero: "Male", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 54.0, horas_extras: 14.0, reunioes: 5.0, satisfacao: 5.2, suporte_gerente: 4.1, horas_descanso: 5.6, tempo_ecra: 6.5, estresse: 7.7, burnout: 5.0, erro: "Nenhum" },
+  { id_profissional: "P_033", idade: 35, genero: "Female", area: "Product Manager", modelo_trab: "Hybrid", horas_trab: 36.0, horas_extras: 10.0, reunioes: 1.0, satisfacao: 7.8, suporte_gerente: 7.6, horas_descanso: 7.9, tempo_ecra: 6.6, estresse: 4.4, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_034", idade: 30, genero: "Male", area: "QA Engineer", modelo_trab: "Hybrid", horas_trab: 38.0, horas_extras: 10.0, reunioes: 3.0, satisfacao: 8.1, suporte_gerente: 4.9, horas_descanso: 5.6, tempo_ecra: 8.8, estresse: 6.6, burnout: 2.0, erro: "Nenhum" },
+  { id_profissional: "P_035", idade: 47, genero: "Male", area: "QA Engineer", modelo_trab: "Remote", horas_trab: 38.0, horas_extras: 7.0, reunioes: 3.0, satisfacao: 4.0, suporte_gerente: 6.9, horas_descanso: 7.1, tempo_ecra: 10.9, estresse: 6.1, burnout: 1.7, erro: "Nenhum" },
+  { id_profissional: "P_036", idade: 23, genero: "Female", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 60.0, horas_extras: 5.0, reunioes: 0.0, satisfacao: 4.2, suporte_gerente: 3.0, horas_descanso: 4.7, tempo_ecra: 6.3, estresse: 8.8, burnout: 4.5, erro: "Nenhum" },
+  { id_profissional: "P_037", idade: 41, genero: "Male", area: "ML Engineer", modelo_trab: "Hybrid", horas_trab: 61.0, horas_extras: 3.0, reunioes: 0.0, satisfacao: 5.7, suporte_gerente: 6.7, horas_descanso: 5.8, tempo_ecra: 10.9, estresse: 5.8, burnout: 3.1, erro: "Nenhum" },
+  { id_profissional: "P_038", idade: 49, genero: "Male", area: "ML Engineer", modelo_trab: "Hybrid", horas_trab: 47.0, horas_extras: 7.0, reunioes: 1.0, satisfacao: 8.2, suporte_gerente: 5.2, horas_descanso: 8.0, tempo_ecra: 7.3, estresse: 4.2, burnout: 2.6, erro: "Nenhum" },
+  { id_profissional: "P_039", idade: 28, genero: "Male", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 48.0, horas_extras: 9.0, reunioes: 1.0, satisfacao: 3.3, suporte_gerente: 1.2, horas_descanso: 6.0, tempo_ecra: 7.8, estresse: 8.9, burnout: 4.4, erro: "Nenhum" },
+  { id_profissional: "P_040", idade: 29, genero: "Male", area: "Software Engineer", modelo_trab: "Onsite", horas_trab: 46.0, horas_extras: 1.0, reunioes: 1.0, satisfacao: 8.9, suporte_gerente: 3.8, horas_descanso: 5.8, tempo_ecra: 9.6, estresse: 6.6, burnout: 3.4, erro: "Nenhum" },
+  { id_profissional: "P_041", idade: 35, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 35.0, horas_extras: 10.0, reunioes: 4.0, satisfacao: 7.1, suporte_gerente: 7.1, horas_descanso: 5.4, tempo_ecra: 5.5, estresse: 7.2, burnout: 2.2, erro: "Nenhum" },
+  { id_profissional: "P_042", idade: 38, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 55.0, horas_extras: 12.0, reunioes: 6.0, satisfacao: 4.6, suporte_gerente: 5.4, horas_descanso: 6.0, tempo_ecra: 5.6, estresse: 6.3, burnout: 3.1, erro: "Nenhum" },
+  { id_profissional: "P_043", idade: 25, genero: "Male", area: "ML Engineer", modelo_trab: "Onsite", horas_trab: 43.0, horas_extras: 4.0, reunioes: 2.0, satisfacao: 5.9, suporte_gerente: 3.7, horas_descanso: 6.3, tempo_ecra: 7.7, estresse: 6.3, burnout: 1.8, erro: "Nenhum" },
+  { id_profissional: "P_044", idade: 23, genero: "Male", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 57.0, horas_extras: 10.0, reunioes: 2.0, satisfacao: 2.7, suporte_gerente: 4.9, horas_descanso: 7.6, tempo_ecra: 6.0, estresse: 6.7, burnout: 2.7, erro: "Nenhum" },
+  { id_profissional: "P_045", idade: 27, genero: "Male", area: "Data Scientist", modelo_trab: "Onsite", horas_trab: 50.0, horas_extras: 8.0, reunioes: 6.0, satisfacao: 7.0, suporte_gerente: 3.3, horas_descanso: 4.9, tempo_ecra: 11.2, estresse: 6.4, burnout: 4.0, erro: "Nenhum" },
+  { id_profissional: "P_046", idade: 25, genero: "Male", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 54.0, horas_extras: 2.0, reunioes: 6.0, satisfacao: 7.6, suporte_gerente: 4.9, horas_descanso: 5.5, tempo_ecra: 8.8, estresse: 6.0, burnout: 2.9, erro: "Nenhum" },
+  { id_profissional: "P_047", idade: 50, genero: "Male", area: "Software Engineer", modelo_trab: "Onsite", horas_trab: 41.0, horas_extras: 1.0, reunioes: 4.0, satisfacao: 8.1, suporte_gerente: 2.4, horas_descanso: 7.4, tempo_ecra: 5.3, estresse: 4.6, burnout: 2.2, erro: "Nenhum" },
+  { id_profissional: "P_048", idade: 39, genero: "Male", area: "Product Manager", modelo_trab: "Remote", horas_trab: 52.0, horas_extras: 9.0, reunioes: 2.0, satisfacao: 4.1, suporte_gerente: 5.8, horas_descanso: 4.3, tempo_ecra: 7.1, estresse: 8.2, burnout: 3.3, erro: "Nenhum" },
+  { id_profissional: "P_049", idade: 47, genero: "Female", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 52.0, horas_extras: 7.0, reunioes: 4.0, satisfacao: 7.9, suporte_gerente: 5.6, horas_descanso: 5.2, tempo_ecra: 7.0, estresse: 6.0, burnout: 1.3, erro: "Nenhum" },
+  { id_profissional: "P_050", idade: 31, genero: "Female", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 49.0, horas_extras: 13.0, reunioes: 1.0, satisfacao: 6.5, suporte_gerente: 4.8, horas_descanso: 6.8, tempo_ecra: 10.1, estresse: 5.5, burnout: 1.2, erro: "Nenhum" },
+  { id_profissional: "P_051", idade: 35, genero: "Male", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 43.0, horas_extras: 8.0, reunioes: 2.0, satisfacao: 6.5, suporte_gerente: 4.2, horas_descanso: 5.9, tempo_ecra: 9.7, estresse: 6.8, burnout: 2.1, erro: "Nenhum" },
+  { id_profissional: "P_052", idade: 52, genero: "Male", area: "Product Manager", modelo_trab: "Onsite", horas_trab: 48.0, horas_extras: 7.0, reunioes: 2.0, satisfacao: 7.7, suporte_gerente: 5.2, horas_descanso: 4.3, tempo_ecra: 9.2, estresse: 5.5, burnout: 2.8, erro: "Nenhum" },
+  { id_profissional: "P_053", idade: 36, genero: "Male", area: "Backend Developer", modelo_trab: "Onsite", horas_trab: 40.0, horas_extras: 9.0, reunioes: 6.0, satisfacao: 8.0, suporte_gerente: 6.4, horas_descanso: 5.8, tempo_ecra: 6.8, estresse: 6.0, burnout: 2.3, erro: "Nenhum" },
+  { id_profissional: "P_054", idade: 29, genero: "Female", area: "Frontend Developer", modelo_trab: "Onsite", horas_trab: 49.0, horas_extras: 12.0, reunioes: 5.0, satisfacao: 2.8, suporte_gerente: 2.4, horas_descanso: 6.4, tempo_ecra: 7.4, estresse: 7.7, burnout: 4.8, erro: "Nenhum" },
+  { id_profissional: "P_055", idade: 35, genero: "Male", area: "Product Manager", modelo_trab: "Onsite", horas_trab: 50.0, horas_extras: 11.0, reunioes: 1.0, satisfacao: 7.1, suporte_gerente: 3.4, horas_descanso: 6.4, tempo_ecra: 8.3, estresse: 7.3, burnout: 2.8, erro: "Nenhum" },
+  { id_profissional: "P_056", idade: 44, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 39.0, horas_extras: 10.0, reunioes: 2.0, satisfacao: 5.6, suporte_gerente: 5.5, horas_descanso: 4.2, tempo_ecra: 9.6, estresse: 7.4, burnout: 2.1, erro: "Nenhum" },
+  { id_profissional: "P_057", idade: 42, genero: "Male", area: "Frontend Developer", modelo_trab: "Onsite", horas_trab: 45.0, horas_extras: 8.0, reunioes: 4.0, satisfacao: 7.9, suporte_gerente: 3.2, horas_descanso: 6.9, tempo_ecra: 8.6, estresse: 6.3, burnout: 2.2, erro: "Nenhum" },
+  { id_profissional: "P_058", idade: 37, genero: "Male", area: "Product Manager", modelo_trab: "Onsite", horas_trab: 40.0, horas_extras: 7.0, reunioes: 5.0, satisfacao: 2.1, suporte_gerente: 3.0, horas_descanso: 8.0, tempo_ecra: 10.4, estresse: 6.9, burnout: 3.7, erro: "Nenhum" },
+  { id_profissional: "P_059", idade: 39, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 56.0, horas_extras: 9.0, reunioes: 5.0, satisfacao: 5.3, suporte_gerente: 3.3, horas_descanso: 7.1, tempo_ecra: 3.8, estresse: 6.5, burnout: 3.4, erro: "Nenhum" },
+  { id_profissional: "P_060", idade: 45, genero: "Female", area: "QA Engineer", modelo_trab: "Hybrid", horas_trab: 51.0, horas_extras: 3.0, reunioes: 2.0, satisfacao: 5.3, suporte_gerente: 7.5, horas_descanso: 9.5, tempo_ecra: 6.1, estresse: 4.5, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_061", idade: 47, genero: "Female", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 60.0, horas_extras: 6.0, reunioes: 5.0, satisfacao: 8.1, suporte_gerente: 1.0, horas_descanso: 6.3, tempo_ecra: 5.9, estresse: 6.8, burnout: 2.6, erro: "Nenhum" },
+  { id_profissional: "P_062", idade: 46, genero: "Male", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 41.0, horas_extras: 0.0, reunioes: 3.0, satisfacao: 5.9, suporte_gerente: 3.8, horas_descanso: 3.7, tempo_ecra: 10.9, estresse: 7.2, burnout: 2.3, erro: "Nenhum" },
+  { id_profissional: "P_063", idade: 50, genero: "Female", area: "ML Engineer", modelo_trab: "Hybrid", horas_trab: 54.0, horas_extras: 2.0, reunioes: 3.0, satisfacao: 3.1, suporte_gerente: 8.9, horas_descanso: 7.1, tempo_ecra: 11.0, estresse: 5.5, burnout: 1.3, erro: "Nenhum" },
+  { id_profissional: "P_064", idade: 36, genero: "Male", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 52.0, horas_extras: 9.0, reunioes: 5.0, satisfacao: 4.9, suporte_gerente: 2.1, horas_descanso: 5.1, tempo_ecra: 9.7, estresse: 9.1, burnout: 4.1, erro: "Nenhum" },
+  { id_profissional: "P_065", idade: 22, genero: "Female", area: "Data Scientist", modelo_trab: "Remote", horas_trab: 42.0, horas_extras: 2.0, reunioes: 3.0, satisfacao: 10.0, suporte_gerente: 5.7, horas_descanso: 5.1, tempo_ecra: 9.9, estresse: 5.3, burnout: 1.7, erro: "Nenhum" },
+  { id_profissional: "P_066", idade: 46, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 51.0, horas_extras: 7.0, reunioes: 4.0, satisfacao: 4.6, suporte_gerente: 3.9, horas_descanso: 5.1, tempo_ecra: 4.7, estresse: 6.1, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_067", idade: 28, genero: "Male", area: "Frontend Developer", modelo_trab: "Hybrid", horas_trab: 47.0, horas_extras: 5.0, reunioes: 7.0, satisfacao: 4.3, suporte_gerente: 3.6, horas_descanso: 6.5, tempo_ecra: 9.0, estresse: 5.8, burnout: 1.9, erro: "Nenhum" },
+  { id_profissional: "P_068", idade: 30, genero: "Female", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 38.0, horas_extras: 0.0, reunioes: 6.0, satisfacao: 7.4, suporte_gerente: 7.2, horas_descanso: 5.4, tempo_ecra: 5.9, estresse: 4.8, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_069", idade: 45, genero: "Male", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 54.0, horas_extras: 7.0, reunioes: 3.0, satisfacao: 5.9, suporte_gerente: 5.2, horas_descanso: 7.3, tempo_ecra: 8.1, estresse: 5.6, burnout: 3.3, erro: "Nenhum" },
+  { id_profissional: "P_070", idade: 22, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 40.0, horas_extras: 12.0, reunioes: 6.0, satisfacao: 3.8, suporte_gerente: 5.5, horas_descanso: 8.0, tempo_ecra: 4.0, estresse: 6.7, burnout: 2.6, erro: "Nenhum" },
+  { id_profissional: "P_071", idade: 29, genero: "Male", area: "DevOps", modelo_trab: "Hybrid", horas_trab: 36.0, horas_extras: 16.0, reunioes: 4.0, satisfacao: 6.3, suporte_gerente: 4.4, horas_descanso: 6.9, tempo_ecra: 4.8, estresse: 7.3, burnout: 3.8, erro: "Nenhum" },
+  { id_profissional: "P_072", idade: 45, genero: "Male", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 44.0, horas_extras: 8.0, reunioes: 5.0, satisfacao: 6.1, suporte_gerente: 8.3, horas_descanso: 5.2, tempo_ecra: 6.5, estresse: 6.1, burnout: 1.5, erro: "Nenhum" },
+  { id_profissional: "P_073", idade: 32, genero: "Male", area: "QA Engineer", modelo_trab: "Onsite", horas_trab: 42.0, horas_extras: 10.0, reunioes: 4.0, satisfacao: 4.9, suporte_gerente: 6.1, horas_descanso: 5.7, tempo_ecra: 8.3, estresse: 6.9, burnout: 2.7, erro: "Nenhum" },
+  { id_profissional: "P_074", idade: 38, genero: "Male", area: "DevOps", modelo_trab: "Hybrid", horas_trab: 34.0, horas_extras: 4.0, reunioes: 3.0, satisfacao: 7.5, suporte_gerente: 5.4, horas_descanso: 5.1, tempo_ecra: 7.3, estresse: 2.9, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_075", idade: 29, genero: "Male", area: "Product Manager", modelo_trab: "Hybrid", horas_trab: 39.0, horas_extras: 4.0, reunioes: 7.0, satisfacao: 7.3, suporte_gerente: 8.7, horas_descanso: 5.0, tempo_ecra: 9.9, estresse: 4.7, burnout: 1.5, erro: "Nenhum" },
+  { id_profissional: "P_076", idade: 54, genero: "Male", area: "Data Scientist", modelo_trab: "Onsite", horas_trab: 40.0, horas_extras: 12.0, reunioes: 0.0, satisfacao: 5.2, suporte_gerente: 4.1, horas_descanso: 5.0, tempo_ecra: 10.8, estresse: 6.3, burnout: 2.9, erro: "Nenhum" },
+  { id_profissional: "P_077", idade: 26, genero: "Female", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 35.0, horas_extras: 4.0, reunioes: 6.0, satisfacao: 1.1, suporte_gerente: 6.0, horas_descanso: 8.6, tempo_ecra: 6.4, estresse: 4.2, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_078", idade: 49, genero: "Male", area: "Data Scientist", modelo_trab: "Onsite", horas_trab: 49.0, horas_extras: 6.0, reunioes: 3.0, satisfacao: 6.3, suporte_gerente: 8.8, horas_descanso: 4.4, tempo_ecra: 10.1, estresse: 4.8, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_079", idade: 28, genero: "Male", area: "Software Engineer", modelo_trab: "Onsite", horas_trab: 51.0, horas_extras: 10.0, reunioes: 2.0, satisfacao: 4.3, suporte_gerente: 3.7, horas_descanso: 4.9, tempo_ecra: 8.3, estresse: 7.3, burnout: 3.1, erro: "Nenhum" },
+  { id_profissional: "P_080", idade: 30, genero: "Male", area: "ML Engineer", modelo_trab: "Remote", horas_trab: 43.0, horas_extras: 4.0, reunioes: 0.0, satisfacao: 9.2, suporte_gerente: 5.9, horas_descanso: 7.4, tempo_ecra: 8.1, estresse: 4.7, burnout: 1.5, erro: "Nenhum" },
+  { id_profissional: "P_081", idade: 29, genero: "Male", area: "Data Scientist", modelo_trab: "Remote", horas_trab: 51.0, horas_extras: 15.0, reunioes: 5.0, satisfacao: 8.2, suporte_gerente: 7.9, horas_descanso: 7.3, tempo_ecra: 4.5, estresse: 7.4, burnout: 2.7, erro: "Nenhum" },
+  { id_profissional: "P_082", idade: 33, genero: "Female", area: "DevOps", modelo_trab: "Onsite", horas_trab: 49.0, horas_extras: 0.0, reunioes: 4.0, satisfacao: 9.1, suporte_gerente: 4.7, horas_descanso: 5.2, tempo_ecra: 4.0, estresse: 5.7, burnout: 2.8, erro: "Nenhum" },
+  { id_profissional: "P_083", idade: 54, genero: "Male", area: "Frontend Developer", modelo_trab: "Hybrid", horas_trab: 51.0, horas_extras: 13.0, reunioes: 3.0, satisfacao: 7.9, suporte_gerente: 3.9, horas_descanso: 7.4, tempo_ecra: 8.3, estresse: 6.2, burnout: 3.9, erro: "Nenhum" },
+  { id_profissional: "P_084", idade: 44, genero: "Male", area: "Data Scientist", modelo_trab: "Hybrid", horas_trab: 55.0, horas_extras: 0.0, reunioes: 6.0, satisfacao: 5.4, suporte_gerente: 5.6, horas_descanso: 7.0, tempo_ecra: 13.2, estresse: 5.8, burnout: 2.0, erro: "Nenhum" },
+  { id_profissional: "P_085", idade: 45, genero: "Male", area: "Product Manager", modelo_trab: "Remote", horas_trab: 36.0, horas_extras: 4.0, reunioes: 4.0, satisfacao: 4.5, suporte_gerente: 5.0, horas_descanso: 5.9, tempo_ecra: 9.9, estresse: 5.1, burnout: 2.1, erro: "Nenhum" },
+  { id_profissional: "P_086", idade: 43, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 43.0, horas_extras: 7.0, reunioes: 4.0, satisfacao: 7.4, suporte_gerente: 7.9, horas_descanso: 6.3, tempo_ecra: 8.4, estresse: 3.6, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_087", idade: 48, genero: "Female", area: "Backend Developer", modelo_trab: "Onsite", horas_trab: 46.0, horas_extras: 10.0, reunioes: 3.0, satisfacao: 3.0, suporte_gerente: 2.8, horas_descanso: 5.5, tempo_ecra: 8.9, estresse: 6.2, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_088", idade: 22, genero: "Non-binary", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 59.0, horas_extras: 13.0, reunioes: 3.0, satisfacao: 7.0, suporte_gerente: 6.3, horas_descanso: 8.1, tempo_ecra: 8.7, estresse: 5.4, burnout: 2.4, erro: "Nenhum" },
+  { id_profissional: "P_089", idade: 35, genero: "Male", area: "Software Engineer", modelo_trab: "Hybrid", horas_trab: 62.0, horas_extras: 14.0, reunioes: 3.0, satisfacao: 5.7, suporte_gerente: 5.4, horas_descanso: 6.7, tempo_ecra: 9.3, estresse: 5.3, burnout: 4.4, erro: "Nenhum" },
+  { id_profissional: "P_090", idade: 24, genero: "Male", area: "DevOps", modelo_trab: "Remote", horas_trab: 50.0, horas_extras: 11.0, reunioes: 6.0, satisfacao: 4.8, suporte_gerente: 10.0, horas_descanso: 7.3, tempo_ecra: 6.1, estresse: 5.2, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_091", idade: 22, genero: "Male", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 50.0, horas_extras: 0.0, reunioes: 1.0, satisfacao: 6.8, suporte_gerente: 8.2, horas_descanso: 5.4, tempo_ecra: 7.7, estresse: 7.1, burnout: 1.8, erro: "Nenhum" },
+  { id_profissional: "P_092", idade: 26, genero: "Male", area: "Backend Developer", modelo_trab: "Remote", horas_trab: 44.0, horas_extras: 9.0, reunioes: 3.0, satisfacao: 5.2, suporte_gerente: 2.0, horas_descanso: 5.2, tempo_ecra: 9.8, estresse: 7.6, burnout: 4.2, erro: "Nenhum" },
+  { id_profissional: "P_093", idade: 47, genero: "Male", area: "ML Engineer", modelo_trab: "Hybrid", horas_trab: 53.0, horas_extras: 8.0, reunioes: 4.0, satisfacao: 3.1, suporte_gerente: 9.0, horas_descanso: 5.8, tempo_ecra: 3.0, estresse: 5.1, burnout: 2.4, erro: "Nenhum" },
+  { id_profissional: "P_094", idade: 35, genero: "Female", area: "DevOps", modelo_trab: "Onsite", horas_trab: 55.0, horas_extras: 2.0, reunioes: 3.0, satisfacao: 4.3, suporte_gerente: 5.5, horas_descanso: 7.2, tempo_ecra: 5.2, estresse: 6.3, burnout: 2.4, erro: "Nenhum" },
+  { id_profissional: "P_095", idade: 48, genero: "Female", area: "Software Engineer", modelo_trab: "Onsite", horas_trab: 56.0, horas_extras: 8.0, reunioes: 1.0, satisfacao: 5.0, suporte_gerente: 7.7, horas_descanso: 6.7, tempo_ecra: 8.7, estresse: 6.7, burnout: 3.6, erro: "Nenhum" },
+  { id_profissional: "P_096", idade: 30, genero: "Non-binary", area: "Product Manager", modelo_trab: "Hybrid", horas_trab: 46.0, horas_extras: 1.0, reunioes: 5.0, satisfacao: 3.6, suporte_gerente: 8.0, horas_descanso: 5.9, tempo_ecra: 11.4, estresse: 5.7, burnout: 2.0, erro: "Nenhum" },
+  { id_profissional: "P_097", idade: 36, genero: "Male", area: "Backend Developer", modelo_trab: "Hybrid", horas_trab: 42.0, horas_extras: 3.0, reunioes: 3.0, satisfacao: 5.4, suporte_gerente: 4.1, horas_descanso: 6.3, tempo_ecra: 8.1, estresse: 4.6, burnout: 1.0, erro: "Nenhum" },
+  { id_profissional: "P_098", idade: 36, genero: "Female", area: "Backend Developer", modelo_trab: "Remote", horas_trab: 47.0, horas_extras: 8.0, reunioes: 1.0, satisfacao: 9.2, suporte_gerente: 5.9, horas_descanso: 6.2, tempo_ecra: 6.1, estresse: 5.4, burnout: 1.8, erro: "Nenhum" },
+  { id_profissional: "P_099", idade: 47, genero: "Non-binary", area: "Software Engineer", modelo_trab: "Remote", horas_trab: 38.0, horas_extras: 12.0, reunioes: 5.0, satisfacao: 5.9, suporte_gerente: 6.7, horas_descanso: 6.5, tempo_ecra: 8.0, estresse: 4.7, burnout: 1.2, erro: "Nenhum" },
+  { id_profissional: "P_100", idade: 34, genero: "Male", area: "Frontend Developer", modelo_trab: "Remote", horas_trab: 41.0, horas_extras: 4.0, reunioes: 4.0, satisfacao: 3.2, suporte_gerente: 7.5, horas_descanso: 7.9, tempo_ecra: 8.9, estresse: 5.5, burnout: 1.0, erro: "Nenhum" }
+];
+
+        let workingData = [];
+        let etlStep = 0;
+        let appInitialized = false;
+        let chartInstance = null;
+
+        function initApp() {
+            workingData = JSON.parse(JSON.stringify(rawCSVData));
+            renderTable('raw-tbody', workingData, true);
+            updateDashboard();
+            renderChart(workingData);
+            appInitialized = true;
+        }
+
+        function switchAppTab(tabId) {
+            document.querySelectorAll('.app-section').forEach(sec => {
+                sec.classList.remove('block'); sec.classList.add('hidden');
+            });
+            document.getElementById(`app-tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`app-tab-${tabId}`).classList.add('block');
+
+            document.querySelectorAll('.app-tab').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+        }
+
+        function renderTable(tbodyId, data, showErrors) {
+            const tbody = document.getElementById(tbodyId);
+            tbody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.classList.add('hover:bg-slate-800/30', 'transition');
+                
+                let errHtml = '';
+                if (showErrors) {
+                    const errClass = row.error ? 'bg-red-900/40 text-red-400 border-red-700' : 'bg-slate-800 text-slate-500 border-slate-700';
+                    const errText = row.error || 'Nenhum';
+                    errHtml = `<td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] border ${errClass}">${errText}</span></td>`;
+                }
+
+                const descStr = row.horas_descanso === null ? '<span class="text-red-400 font-bold">NULL</span>' : row.horas_descanso.toFixed(1);
+                const extraClass = row.horas_extras < 0 ? 'text-red-400 font-bold' : '';
+                const telaClass = row.tempo_tela > 24 ? 'text-red-400 font-bold' : '';
+
+                tr.innerHTML = `
+                    <td class="p-3 code-font font-bold text-white">#${row.id}</td>
+                    <td class="p-3">${row.idade}</td>
+                    <td class="p-3">${row.genero}</td>
+                    <td class="p-3 truncate">${row.area}</td>
+                    <td class="p-3">${row.modelo_trab}</td>
+                    <td class="p-3 text-right">${row.horas_trab.toFixed(1)}</td>
+                    <td class="p-3 text-right ${extraClass}">${row.horas_extras.toFixed(1)}</td>
+                    <td class="p-3 text-right">${descStr}</td>
+                    <td class="p-3 text-right ${telaClass}">${row.tempo_tela.toFixed(1)}</td>
+                    <td class="p-3 text-right font-bold ${showErrors ? '' : 'text-indigo-400'}">${row.burnout.toFixed(1)}</td>
+                    ${errHtml}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function consoleLog(msg, type='info') {
+            const consoleEl = document.getElementById('console-output');
+            const color = type === 'error' ? 'text-red-400' : (type === 'success' ? 'text-indigo-300' : 'text-green-400');
+            consoleEl.innerHTML += `<p class="${color}">> ${msg}</p>`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function runEtlStep(step) {
+            if(step === 1 && etlStep === 0) {
+                // Deduplicação
+                consoleLog("Executando: DELETE FROM staging WHERE id IN (SELECT... HAVING COUNT > 1)");
+                const uniqueIds = new Set();
+                workingData = workingData.filter(row => {
+                    if(uniqueIds.has(row.id)) return false;
+                    uniqueIds.add(row.id);
+                    return true;
+                });
+                consoleLog(`Removidos registros duplicados. Restam ${workingData.length} linhas.`, 'success');
+                
+                document.getElementById('etl-step-1').classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('etl-step-2').classList.remove('opacity-50', 'pointer-events-none');
+                etlStep = 1;
+            } 
+            else if (step === 2 && etlStep === 1) {
+                // Imputação
+                consoleLog("Executando: UPDATE staging SET horas_descanso = 5.5 WHERE horas_descanso IS NULL");
+                workingData.forEach(row => {
+                    if (row.horas_descanso === null) row.horas_descanso = 5.5; // Imputando Mediana fictícia
+                });
+                consoleLog("Valores nulos imputados com sucesso.", 'success');
+                
+                document.getElementById('etl-step-2').classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('etl-step-3').classList.remove('opacity-50', 'pointer-events-none');
+                etlStep = 2;
+            }
+            else if (step === 3 && etlStep === 2) {
+                // Outliers (IQR)
+                consoleLog("Executando Tratamento IQR e Absolute nas Grandezas de Tempo...");
+                workingData.forEach(row => {
+                    if (row.horas_extras < 0) row.horas_extras = Math.abs(row.horas_extras); // Correção de input
+                    if (row.tempo_tela > 24) row.tempo_tela = 12.0; // Truncando para teto tolerável (Outlier)
+                    row.error = null; // Fim dos erros
+                });
+                consoleLog("Outliers ajustados. A base 'fato_saude_ocupacional' está pronta.", 'success');
+                
+                document.getElementById('etl-step-3').classList.add('opacity-50', 'pointer-events-none');
+                renderTable('prepared-tbody', workingData, false);
+                updateDashboard(true);
+                renderChart(workingData); // Atualiza grafico com dados limpos
+                etlStep = 3;
+            }
+        }
+
+        function updateDashboard(isClean = false) {
+            document.getElementById('dash-total').innerText = workingData.length;
+            if (isClean) {
+                document.getElementById('dash-anomalies').innerText = '0';
+                document.getElementById('dash-anomalies').classList.replace('text-red-400', 'text-emerald-400');
+                document.getElementById('dash-nulls').innerText = '0';
+                document.getElementById('dash-nulls').classList.replace('text-amber-400', 'text-emerald-400');
+                document.getElementById('dash-status').innerText = 'Sanitizada (Confiável)';
+                document.getElementById('dash-status').classList.add('text-indigo-400');
+            } else {
+                document.getElementById('dash-anomalies').innerText = '4';
+                document.getElementById('dash-anomalies').classList.replace('text-emerald-400', 'text-red-400');
+                document.getElementById('dash-nulls').innerText = '2';
+                document.getElementById('dash-nulls').classList.replace('text-emerald-400', 'text-amber-400');
+                document.getElementById('dash-status').innerText = 'Crua (Não Confiável)';
+                document.getElementById('dash-status').classList.remove('text-indigo-400');
+            }
+        }
+
+        function resetData() {
+            workingData = JSON.parse(JSON.stringify(rawCSVData));
+            etlStep = 0;
+            
+            document.getElementById('etl-step-1').classList.remove('opacity-50', 'pointer-events-none');
+            document.getElementById('etl-step-2').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('etl-step-3').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('console-output').innerHTML = '<p class="text-slate-500">-- Banco de dados resetado. Aguardando...</p>';
+            
+            document.getElementById('prepared-tbody').innerHTML = '<tr><td colspan="9" class="p-8 text-center text-slate-500">Execute o Pipeline ETL para visualizar.</td></tr>';
+            
+            updateDashboard(false);
+            renderChart(workingData);
+            switchAppTab('dashboard');
+        }
+
+        // Gráfico
+        function renderChart(data) {
+            const ctx = document.getElementById('burnoutChart').getContext('2d');
+            if(chartInstance) chartInstance.destroy();
+
+            // Filtrando nulls apenas para o grafico não quebrar na visualização bruta
+            const validData = data.filter(d => d.horas_extras !== null && d.burnout !== null);
+            const xData = validData.map(d => d.horas_extras);
+            const yData = validData.map(d => d.burnout);
+
+            chartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Profissionais (Horas Extras vs Burnout)',
+                        data: validData.map(d => ({x: d.horas_extras, y: d.burnout})),
+                        backgroundColor: '#6366f1',
+                        borderColor: '#4f46e5',
+                        borderWidth: 1,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1'} } },
+                    scales: {
+                        x: { title: {display:true, text:'Horas Extras', color:'#94a3b8'}, grid:{color:'#334155'}, ticks:{color:'#94a3b8'} },
+                        y: { title: {display:true, text:'Escore de Burnout', color:'#94a3b8'}, grid:{color:'#334155'}, ticks:{color:'#94a3b8'} }
+                    }
+                }
+            });
+        }
+
+        // SQL Sandbox
+        function setQuery(type) {
+            const editor = document.getElementById('sql-editor');
+            if (type === 1) editor.value = "SELECT id, area, modelo_trab, burnout \nFROM fato_saude_ocupacional \nWHERE burnout > 6.0 \nORDER BY burnout DESC;";
+            if (type === 2) editor.value = "SELECT modelo_trab, COUNT(id) as Total, ROUND(AVG(burnout), 2) as Media_Burnout \nFROM fato_saude_ocupacional \nGROUP BY modelo_trab;";
+            if (type === 3) editor.value = "SELECT id, area, tempo_tela \nFROM fato_saude_ocupacional \nORDER BY tempo_tela DESC;";
+        }
+
+        function runQuery() {
+            const query = document.getElementById('sql-editor').value.toLowerCase();
+            const head = document.getElementById('sql-output-head');
+            const body = document.getElementById('sql-output-body');
+
+            if (etlStep < 3) {
+                head.innerHTML = '<tr><th class="p-3 text-red-400">Error</th></tr>';
+                body.innerHTML = '<tr><td class="p-3 text-red-400/80">ERROR: relation "fato_saude_ocupacional" does not exist. Please run ETL pipeline first.</td></tr>';
+                return;
+            }
+
+            if (query.includes('where burnout > 6')) {
+                const filtered = workingData.filter(d => d.burnout > 6.0).sort((a,b) => b.burnout - a.burnout);
+                head.innerHTML = '<tr><th class="p-3">id</th><th class="p-3">area</th><th class="p-3">modelo_trab</th><th class="p-3">burnout</th></tr>';
+                body.innerHTML = filtered.map(d => `<tr><td class="p-3">#${d.id}</td><td class="p-3">${d.area}</td><td class="p-3">${d.modelo_trab}</td><td class="p-3 font-bold text-red-400">${d.burnout.toFixed(1)}</td></tr>`).join('');
+            } 
+            else if (query.includes('group by modelo_trab')) {
+                const grouped = {};
+                workingData.forEach(d => {
+                    if(!grouped[d.modelo_trab]) grouped[d.modelo_trab] = {count:0, sum:0};
+                    grouped[d.modelo_trab].count++;
+                    grouped[d.modelo_trab].sum += d.burnout;
+                });
+                head.innerHTML = '<tr><th class="p-3">modelo_trab</th><th class="p-3 text-center">total</th><th class="p-3 text-right">media_burnout</th></tr>';
+                body.innerHTML = Object.keys(grouped).map(k => `<tr><td class="p-3">${k}</td><td class="p-3 text-center">${grouped[k].count}</td><td class="p-3 text-right font-bold text-indigo-400">${(grouped[k].sum/grouped[k].count).toFixed(2)}</td></tr>`).join('');
+            }
+            else if (query.includes('order by tempo_tela desc')) {
+                const filtered = [...workingData].sort((a,b) => b.tempo_tela - a.tempo_tela);
+                head.innerHTML = '<tr><th class="p-3">id</th><th class="p-3">area</th><th class="p-3 text-right">tempo_tela</th></tr>';
+                body.innerHTML = filtered.map(d => `<tr><td class="p-3">#${d.id}</td><td class="p-3">${d.area}</td><td class="p-3 text-right font-bold text-amber-400">${d.tempo_tela.toFixed(1)}h</td></tr>`).join('');
+            }
+            else {
+                head.innerHTML = '<tr><th class="p-3">id</th><th class="p-3">idade</th><th class="p-3">area</th><th class="p-3 text-right">burnout</th></tr>';
+                body.innerHTML = workingData.map(d => `<tr><td class="p-3">#${d.id}</td><td class="p-3">${d.idade}</td><td class="p-3">${d.area}</td><td class="p-3 text-right">${d.burnout.toFixed(1)}</td></tr>`).join('');
+            }
+        }
+    </script>
+</body>
+</html>
